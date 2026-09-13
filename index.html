@@ -371,7 +371,7 @@
             <h3 class="projTitle">JustDepth: Real-Time Radar-Camera Depth Estimation With Single-Scan LiDAR Supervision.</h3>
             <span class="badge">Paper</span>
           </div>
-          <p>Real-time radar-camera depth estimation method that uses single-scan LiDAR supervision.</p>
+          <p>Designed a real-time radar-camera depth estimation architecture with single-scan LiDAR supervision, achieving 14.8 ms inference on an RTX 4070 Ti - approximately 39.7× faster than GET-UP.</p>
           <div class="tagRow">
             <span class="tag">IEEE RA-L 2026</span>
             <span class="tag">PyTorch</span>
@@ -397,6 +397,53 @@
           </div>
           <div class="projActions">
             <a class="link" href="https://link.springer.com/chapter/10.1007/978-3-031-89388-9_13" target="_blank" rel="noreferrer">Paper ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="patents" class="section">
+      <div class="sectionHead">
+        <h2>Patents</h2>
+      </div>
+
+      <div class="grid">
+        <article class="proj reveal">
+          <div class="projTop">
+            <h3 class="projTitle">LiDAR Ground Truth Refinement for Monocular Depth Learning</h3>
+            <span class="badge">Patent Application</span>
+          </div>
+          <p>Refined LiDAR ground truth by robustly aligning monocular depth and LiDAR with RANSAC, then iteratively removing outlier points without additional annotation.</p>
+          <div class="tagRow">
+            <span class="tag">Data-Centric AI</span>
+            <span class="tag">RANSAC</span>
+            <span class="tag">Depth Estimation</span>
+          </div>
+        </article>
+
+        <article class="proj reveal">
+          <div class="projTop">
+            <h3 class="projTitle">Camera-Based Automotive Radar Noise Filtering</h3>
+            <span class="badge">Patent Application</span>
+          </div>
+          <p>Used local depth predicted by a pretrained monocular depth model to identify and remove radar points inconsistent with the surrounding scene geometry.</p>
+          <div class="tagRow">
+            <span class="tag">Automotive Radar</span>
+            <span class="tag">Noise Filtering</span>
+            <span class="tag">Real-Time AI</span>
+          </div>
+        </article>
+
+        <article class="proj reveal" style="grid-column: span 12;">
+          <div class="projTop">
+            <h3 class="projTitle">Instance-Matching Camera-LiDAR Calibration</h3>
+            <span class="badge">Patent Application</span>
+          </div>
+          <p>Developed target-free camera-LiDAR extrinsic calibration using real-world object correspondences, instance-matching error, and angle error to iteratively correct relative pose.</p>
+          <div class="tagRow">
+            <span class="tag">Camera-LiDAR Calibration</span>
+            <span class="tag">3D Geometry</span>
+            <span class="tag">Sensor Fusion</span>
           </div>
         </article>
       </div>
@@ -455,23 +502,66 @@
         <article class="proj reveal" style="grid-column: span 12;">
           <div class="projTop">
             <h3 class="projTitle">M.S. Research</h3>
-            <span class="badge">RISE Lab · Ajou University</span>
+            <span class="badge">RISEL Lab (formerly RISE Lab) · Ajou University</span>
           </div>
-          <p>Completed my master's degree while conducting computer vision and deep learning research at RISE Lab.</p>
+          <p>Completed my master's degree while conducting computer vision and deep learning research at RISEL Lab (formerly RISE Lab). The lab's professor has since moved to Kennesaw State University. I am now advised through EAIR Lab at Ajou University.</p>
           <div class="projActions">
-            <a class="link" href="https://sites.google.com/site/cvsmlee/home" target="_blank" rel="noreferrer">Lab Website ↗</a>
+            <a class="link" href="https://sites.google.com/site/cvsmlee/home" target="_blank" rel="noreferrer">RISEL Lab Website ↗</a>
+            <a class="link" href="https://sites.google.com/ajou.ac.kr/eairlab" target="_blank" rel="noreferrer">EAIR Lab Website ↗</a>
           </div>
         </article>
 
         <article class="proj reveal" style="grid-column: span 12;">
           <div class="projTop">
-            <h3 class="projTitle">Computer Vision Teaching</h3>
-            <span class="badge">Ajou University</span>
+            <h3 class="projTitle">RISEL Lab Lead</h3>
+            <span class="badge">Ajou University · Sep. 2024 - Dec. 2025</span>
           </div>
-          <p>Taught computer vision-related classes for university students.</p>
+          <p>Established operating processes for the early-stage lab, supported researcher selection and onboarding, and coordinated lab schedules, project progress, and proposal preparation. Maintained research continuity during the principal investigator's transition to Kennesaw State University.</p>
           <div class="tagRow">
-            <span class="tag">Image Generation</span>
-            <span class="tag">Image Segmentation</span>
+            <span class="tag">Lab Operations</span>
+            <span class="tag">Research Coordination</span>
+            <span class="tag">Mentoring</span>
+          </div>
+        </article>
+
+        <article class="proj reveal" style="grid-column: span 12;">
+          <div class="projTop">
+            <h3 class="projTitle">Deep Learning &amp; Computer Vision Instructor</h3>
+            <span class="badge">Ajou University · 4 Semesters</span>
+          </div>
+          <p>Taught undergraduate students Python and PyTorch-based deep learning and computer vision through lectures, hands-on exercises, and assignments. Designed lightweight datasets and local training environments; two students later applied to the graduate program and one joined the lab as an intern.</p>
+          <div class="tagRow">
+            <span class="tag">Python</span>
+            <span class="tag">PyTorch</span>
+            <span class="tag">Classification</span>
+            <span class="tag">GAN</span>
+            <span class="tag">Segmentation</span>
+          </div>
+        </article>
+
+        <article class="proj reveal" style="grid-column: span 12;">
+          <div class="projTop">
+            <h3 class="projTitle">Research PM - Radar-Camera NLoS Object Detection</h3>
+            <span class="badge">Samsung Electro-Mechanics · Mar. 2024 - Mar. 2025</span>
+          </div>
+          <p>Led a three-person industry-academic research team and designed the perception architecture for non-line-of-sight object detection. Combined camera-derived 3D wall geometry with radar points in BEV space, then used multipath reflection and ray tracing to recover object locations behind walls, achieving 78% marginal IoU.</p>
+          <div class="tagRow">
+            <span class="tag">Research PM</span>
+            <span class="tag">BEV</span>
+            <span class="tag">Radar-Camera Fusion</span>
+            <span class="tag">Ray Tracing</span>
+          </div>
+        </article>
+
+        <article class="proj reveal" style="grid-column: span 12;">
+          <div class="projTop">
+            <h3 class="projTitle">IEEE TCSVT Peer Reviewer</h3>
+            <span class="badge">Academic Service · Jul. 2026</span>
+          </div>
+          <p>Reviewed a Radar-Camera Depth Estimation submission for IEEE Transactions on Circuits and Systems for Video Technology, evaluating novelty, fusion architecture, loss design, ablations, quantitative evaluation, and inference-time comparisons.</p>
+          <div class="tagRow">
+            <span class="tag">Peer Review</span>
+            <span class="tag">Radar-Camera Fusion</span>
             <span class="tag">Depth Estimation</span>
           </div>
         </article>
