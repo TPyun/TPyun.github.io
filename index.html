@@ -517,7 +517,8 @@
         <div class="block">
           <div class="head">
             <p class="lab">Confidence GT</p>
-            <h2><span class="en">Label 1 only where radar and LiDAR agree within 0.5&nbsp;m</span><span class="ko">Radar와 LiDAR 거리가 0.5&nbsp;m 안에서 맞는 곳만 1</span></h2>
+            <h2><span class="en">Trust radar only where LiDAR agrees</span><span class="ko">LiDAR와 거리가 맞는 곳만 Radar 신뢰</span></h2>
+            <p class="lead"><span class="en">This target teaches the model where the radar distance is right. A pixel gets 1 if radar and LiDAR differ by less than 0.5&nbsp;m, and 0 otherwise.</span><span class="ko">Radar 거리가 맞는 위치를 모델에 가르치는 정답. Radar와 LiDAR의 거리 차이가 0.5 m보다 작은 pixel은 1, 나머지는 0.</span></p>
           </div>
           <div class="scroll">
             <img class="en" src="assets/jd-confidence-gt-en.webp" width="1664" height="714" loading="lazy" alt="How the confidence target is made on a real nuScenes scene: interpolate LiDAR, compare it with the radar depth of each column, and mark pixels within 0.5 m as 1.">
