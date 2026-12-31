@@ -1,739 +1,715 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Yun Wooyung — Portfolio</title>
-  <meta name="description" content="Research & Engineering Portfolio" />
-  <meta property="og:title" content="Yun Wooyung — Portfolio" />
-  <meta property="og:description" content="Research & Engineering Portfolio" />
+  <title>Wooyung Yun · Radar-Camera Depth Estimation</title>
+  <meta name="description" content="Wooyung Yun (윤우영). Real-time radar-camera depth estimation for autonomous driving and robotics. First author of JustDepth (IEEE RA-L 2026)." />
+  <meta property="og:title" content="Wooyung Yun · Radar-Camera Depth Estimation" />
+  <meta property="og:description" content="First author of JustDepth (IEEE RA-L 2026): dense depth from radar and camera in 14.8 ms." />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://tpyun.github.io/" />
+  <meta property="og:image" content="https://tpyun.github.io/assets/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#F2F0F6" />
   <meta name="google-site-verification" content="fZybZSAAjDCbAhlVLRySWswOYd7n8oZVCfI4xm-sB_A" />
+  <script>
+    (function () {
+      var l = null;
+      try { l = localStorage.getItem("site-lang"); } catch (e) {}
+      if (l !== "ko" && l !== "en") l = "en";
+      document.documentElement.setAttribute("data-lang", l);
+      document.documentElement.setAttribute("lang", l);
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    /* same tokens as the portfolio deck */
     :root{
-      --bg0:#070A12;
-      --bg1:#0B1022;
-      --text: rgba(255,255,255,.92);
-      --muted: rgba(255,255,255,.65);
-      --muted2: rgba(255,255,255,.45);
-      --accent1:#7C3AED;
-      --accent2:#22D3EE;
-      --shadow: 0 20px 70px rgba(0,0,0,.55);
-      --radius: 18px;
-      --font-body: "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
-      --font-display: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+      --bg:#F2F0F6; --bg2:#ECE9F3; --panel:#fff; --line:#DDD8E6; --ink:#1A1126; --soft:#4A4258; --dim:#6C6478;
+      --accent:#B02D6E; --tint:#FBE6EE; --mute:#CBC4D9;
+      --grad:linear-gradient(90deg,#3B0F70 0%,#8C2981 35%,#DE4968 70%,#F98B5A 100%);
+      --bar:linear-gradient(180deg,#FCFDBF 0%,#FEC287 12%,#F98B5A 26%,#DE4968 44%,#8C2981 64%,#3B0F70 82%,#000004 100%);
+      --sans:"Sora","Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;
+      --mono:"DM Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+      --rail:14px;
     }
-
     *{box-sizing:border-box}
-    html,body{height:100%}
-    body{
-      margin:0;
-      min-height:100vh;
-      font-family: var(--font-body);
-      color:var(--text);
-      background:
-        radial-gradient(900px 700px at 15% 10%, rgba(124,58,237,.22), transparent 60%),
-        radial-gradient(800px 650px at 85% 18%, rgba(34,211,238,.20), transparent 55%),
-        radial-gradient(900px 700px at 60% 95%, rgba(249,115,22,.14), transparent 55%),
-        linear-gradient(180deg, var(--bg0), var(--bg1));
-      background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
-      background-attachment: fixed, fixed, fixed, fixed;
-      overflow-x:hidden;
-    }
-
-    body::before{
-      content:"";
-      position:fixed; inset:0;
-      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
-      opacity:.06;
-      pointer-events:none;
-      mix-blend-mode:overlay;
-      z-index:-2;
-    }
-    body::after{
-      content:"";
-      position:fixed; inset:0;
-      background: linear-gradient(180deg, rgba(7,10,18,.02), rgba(7,10,18,.45));
-      pointer-events:none;
-      z-index:-1;
-    }
-
+    html{scroll-behavior:smooth; scroll-padding-top:88px; -webkit-text-size-adjust:100%}
+    body{margin:0; background:var(--bg); color:var(--ink); font:400 16px/1.65 var(--sans); word-break:keep-all; overflow-wrap:break-word; -webkit-font-smoothing:antialiased}
+    img{display:block; max-width:100%; height:auto}
+    h1,h2,h3,p,ol,ul{margin:0; padding:0}
+    h1,h2,h3{text-wrap:balance; font-weight:700}
+    p{text-wrap:pretty}
     a{color:inherit; text-decoration:none}
-    .wrap{max-width:1120px; margin:0 auto; padding:28px 18px 80px}
-    .bgOrbs{
-      position:fixed;
-      inset:0;
-      overflow:hidden;
-      pointer-events:none;
-      z-index:-1;
-    }
-    .particleLayer{
-      position:fixed;
-      inset:0;
-      width:100%;
-      height:100%;
-      pointer-events:none;
-      z-index:-1;
-      opacity:.85;
-    }
-    .orb{
-      position:absolute;
-      border-radius:999px;
-      filter: blur(50px);
-      opacity:.26;
-      will-change: transform;
-      animation: drift 18s ease-in-out infinite;
-    }
-    .orb.o1{
-      width:320px; height:320px;
-      left:-80px; top:8%;
-      background: radial-gradient(circle at 35% 35%, rgba(124,58,237,.78), rgba(124,58,237,.02) 70%);
-    }
-    .orb.o2{
-      width:300px; height:300px;
-      right:-60px; top:18%;
-      background: radial-gradient(circle at 40% 40%, rgba(34,211,238,.72), rgba(34,211,238,.02) 70%);
-      animation-delay: -6s;
-    }
-    .orb.o3{
-      width:360px; height:360px;
-      left:35%; bottom:-160px;
-      background: radial-gradient(circle at 40% 40%, rgba(249,115,22,.45), rgba(249,115,22,.03) 72%);
-      animation-delay: -11s;
-    }
-    @keyframes drift{
-      0%,100%{transform: translate3d(0,0,0) scale(1)}
-      50%{transform: translate3d(0,-20px,0) scale(1.05)}
-    }
+    a.u{color:var(--accent); font-weight:600; text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1.5px}
+    a:focus-visible,button:focus-visible{outline:2.5px solid var(--accent); outline-offset:3px}
+    ::selection{background:#DE4968; color:#fff}
+    html[data-lang="ko"] .en, html[data-lang="en"] .ko{display:none !important}
 
-    .hero{
-      padding:0 0 22px;
-    }
-    .card{
-      border-radius: var(--radius);
-      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
-      border: 1px solid rgba(255,255,255,.10);
-      box-shadow: var(--shadow);
-      overflow:hidden;
-      position:relative;
-      --sx: 50%;
-      --sy: 50%;
-      --ga: 0;
-    }
-    .card:hover{--ga:.16}
-    .card::after{
-      content:"";
-      position:absolute; inset:-2px;
-      background: radial-gradient(280px circle at var(--sx) var(--sy), rgba(255,255,255,var(--ga)), rgba(255,255,255,0) 62%),
-                  radial-gradient(800px 220px at 15% 0%, rgba(124,58,237,.18), transparent 55%),
-                  radial-gradient(600px 240px at 80% 10%, rgba(34,211,238,.15), transparent 55%);
-      pointer-events:none;
-      opacity:.85;
-    }
-    .card > *{position:relative; z-index:1}
-    .heroMain{padding:26px 26px 24px}
-    .badge{
-      padding:6px 10px;
-      border-radius:999px;
-      border:1px solid rgba(255,255,255,.12);
-      background: rgba(255,255,255,.04);
-    }
-    h1{
-      margin:12px 0 10px;
-      font-size: clamp(34px, 4.3vw, 58px);
-      line-height:1.02;
-      letter-spacing:-.8px;
-      font-family:var(--font-display);
-    }
-    .nameRow{
-      display:flex;
-      align-items:baseline;
-      gap:12px;
-      flex-wrap:wrap;
-    }
-    .idRow{
-      display:flex;
-      align-items:center;
-      gap:14px;
-      flex-wrap:wrap;
-      margin-bottom:6px;
-    }
-    .avatar{
-      width:100px;
-      height:128px;
-      border-radius:16px;
-      overflow:hidden;
-      border:1px solid rgba(255,255,255,.18);
-      box-shadow: 0 10px 28px rgba(0,0,0,.35);
-      flex: 0 0 auto;
-    }
-    .avatar img{
-      width:100%;
-      height:100%;
-      object-fit:cover;
-      display:block;
-    }
-    .degree{
-      font-size:14px;
-      color:var(--muted);
-      font-weight:600;
-      letter-spacing:.2px;
-    }
-    .grad{
-      background: linear-gradient(135deg, rgba(255,255,255,.98), rgba(255,255,255,.75) 35%, rgba(34,211,238,.95));
-      -webkit-background-clip:text;
-      background-clip:text;
-      color:transparent;
-    }
-    .sub{
-      margin:0;
-      font-size:16px;
-      line-height:1.55;
-      color:var(--muted);
-      max-width: 62ch;
-    }
-    .ctaRow{display:flex; gap:10px; flex-wrap:wrap; margin-top:18px}
-    .btn{
-      display:inline-flex; align-items:center; gap:10px;
-      padding:10px 12px;
-      border-radius:12px;
-      border:1px solid rgba(255,255,255,.12);
-      background: rgba(255,255,255,.04);
-      color:rgba(255,255,255,.92);
-      transition: transform .18s ease, background .18s ease, border-color .18s ease;
-      font-size:14px;
-    }
-    .btn:hover{transform: translateY(-1px); background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.20)}
-    .metaGrid{
-      display:grid;
-      grid-template-columns: 1fr 1fr;
-      gap:10px;
-      margin-top:18px;
-    }
-    @media (max-width: 560px){ .metaGrid{grid-template-columns:1fr} }
-    .mini{
-      padding:12px 12px;
-      border-radius:14px;
-      border:1px solid rgba(255,255,255,.10);
-      background: rgba(255,255,255,.03);
-    }
-    .mini b{display:block; font-size:13px}
-    .mini span{display:block; margin-top:4px; color:var(--muted); font-size:13px; line-height:1.35}
+    .rail{position:fixed; inset:0 auto 0 0; width:var(--rail); background:var(--bar); z-index:60}
+    .wrap{max-width:1200px; margin:0 auto; padding:0 40px 0 calc(var(--rail) + 40px)}
+    .g{background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent}
+    .mono{font-family:var(--mono)}
+    .lab{font:400 13px/1.5 var(--mono); letter-spacing:.05em; color:var(--dim)}
+    .hot{color:var(--accent)}
+    .card p.lab,.turn p.lab,.shots p.lab{font-size:13px}
 
-    .section{margin-top:26px}
-    .sectionHead{
-      display:flex; align-items:flex-end; justify-content:space-between;
-      gap:12px; flex-wrap:wrap;
-      margin-bottom:12px;
-    }
-    .sectionHead h2{
-      margin:0;
-      font-size:18px;
-      letter-spacing:.2px;
-      color:rgba(255,255,255,.92);
-      font-family:var(--font-display);
-    }
-    .grid{
-      display:grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap:12px;
-    }
-    .proj{
-      grid-column: span 6;
-      padding:16px;
-      border-radius: var(--radius);
-      border:1px solid rgba(255,255,255,.10);
-      background: rgba(255,255,255,.03);
-      position:relative;
-      overflow:hidden;
-      transition: transform .22s ease, border-color .22s ease, background .22s ease;
-      --sx: 50%;
-      --sy: 50%;
-    }
-    .proj:hover{transform: translateY(-3px); border-color: rgba(255,255,255,.24); background: rgba(255,255,255,.055)}
-    .proj::before{
-      content:"";
-      position:absolute; inset:-1px;
-      background: radial-gradient(520px 180px at 25% 0%, rgba(124,58,237,.15), transparent 60%),
-                  radial-gradient(520px 180px at 90% 20%, rgba(34,211,238,.10), transparent 60%);
-      opacity:.9;
-      pointer-events:none;
-    }
-    .proj::after{
-      content:"";
-      position:absolute;
-      inset:0;
-      background: radial-gradient(240px circle at var(--sx) var(--sy), rgba(255,255,255,.19), rgba(255,255,255,0) 62%);
-      opacity:0;
-      transition: opacity .22s ease;
-      pointer-events:none;
-      z-index:0;
-    }
-    .proj:hover::after{opacity:.95}
-    .proj > *{position:relative; z-index:1}
-    .projTop{display:flex; justify-content:space-between; gap:10px; align-items:flex-start}
-    .projTitle{margin:0; font-size:15px; letter-spacing:.2px}
-    .tagRow{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
-    .tag{
-      font-size:12px;
-      color:rgba(255,255,255,.78);
-      padding:6px 9px;
-      border-radius:999px;
-      border:1px solid rgba(255,255,255,.10);
-      background: rgba(0,0,0,.16);
-    }
-    .proj p{margin:8px 0 0; color:var(--muted); font-size:13px; line-height:1.5}
-    .projActions{margin-top:12px; display:flex; gap:10px; flex-wrap:wrap}
-    .link{
-      color:rgba(255,255,255,.86);
-      font-size:13px;
-      padding:8px 10px;
-      border-radius:12px;
-      border:1px solid rgba(255,255,255,.10);
-      background: rgba(255,255,255,.03);
-      transition: transform .18s ease, border-color .18s ease;
-    }
-    .link:hover{transform: translateY(-1px); border-color: rgba(255,255,255,.18)}
-    @media (max-width: 980px){ .proj{grid-column: span 12} }
+    /* nav: the deck's numbered pills */
+    .nav{position:sticky; top:0; z-index:50; background:var(--bg)}
+    .navIn{display:flex; align-items:center; justify-content:space-between; gap:20px; height:72px}
+    .tabs{display:flex; align-items:center; gap:4px; background:#fff; border-radius:999px; padding:5px; overflow-x:auto; scrollbar-width:none}
+    .tabs::-webkit-scrollbar{display:none}
+    .tabs a{flex:none; padding:8px 14px; border-radius:999px; font-size:13.5px; font-weight:500; line-height:1.3; color:var(--dim); transition:color .15s}
+    .tabs a:hover{color:var(--ink)}
+    .tabs a.on{color:#fff; font-weight:600; background:var(--c)}
+    .lang{display:inline-flex; flex:none; background:#fff; border-radius:999px; padding:5px}
+    .lang button{all:unset; cursor:pointer; padding:8px 11px; border-radius:999px; font:500 12.5px/1.4 var(--mono); color:var(--dim)}
+    html[data-lang="ko"] [data-set="ko"], html[data-lang="en"] [data-set="en"]{background:var(--ink); color:#fff}
 
-    footer{
-      margin-top:28px;
-      color:var(--muted2);
-      font-size:12px;
-      display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
-      padding-top:18px;
-    }
+    .btn{display:inline-flex; align-items:center; padding:11px 18px; border-radius:999px; background:#fff; border:1px solid var(--line); font-weight:600; font-size:14px; line-height:1.4; white-space:nowrap; transition:border-color .15s, background .15s}
+    .btn:hover{border-color:var(--accent)}
+    .btn.pri{background:var(--ink); border-color:var(--ink); color:#fff}
+    .btn.pri:hover{background:#3B0F70; border-color:#3B0F70}
+    .btns{display:flex; flex-wrap:wrap; gap:10px}
 
-    .reveal{opacity:0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease}
-    .reveal.show{opacity:1; transform: translateY(0)}
+    /* cover */
+    .cover{padding-top:44px}
+    .cover h1{display:inline-block; font-size:clamp(46px,8vw,104px); line-height:1.12; letter-spacing:-.045em; padding-right:.08em; margin-top:8px}
+    .cover .say{font-size:clamp(20px,2.3vw,29px); font-weight:500; line-height:1.4; letter-spacing:-.015em; margin-top:14px; max-width:34em}
+    .who{display:flex; align-items:center; justify-content:space-between; gap:20px 40px; flex-wrap:wrap; margin:26px 0 34px}
+    .who .me{display:flex; align-items:center; gap:14px; color:var(--dim); font-size:15.5px; line-height:1.55}
+    .who img{flex:none; width:52px; height:52px; border-radius:50%; object-fit:cover; object-position:50% 18%}
+    .duo{display:grid; grid-template-columns:1fr 1fr; gap:14px} .duo figure{position:relative; margin:0}
+    .duo img{width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:22px}
+    .duo figcaption{position:absolute; left:14px; top:14px; font:500 12.5px/1 var(--mono); padding:9px 12px; border-radius:999px; background:rgba(26,17,38,.72); color:#fff}
+    .cmpFoot{display:flex; align-items:center; justify-content:space-between; gap:12px 28px; margin-top:14px} .cmpFoot .note{margin:0} .cmpFoot .scale{flex:none}
+    .scale{display:flex; align-items:center; gap:10px}
+    .scale i{width:130px; height:8px; border-radius:4px; background:linear-gradient(90deg,#000004,#420A68,#932667,#DD513A,#FCA50A)}
+
+    /* cards and numbers */
+    .card{background:var(--panel); border-radius:24px; padding:28px 30px}
+    .card h3{font-size:19px; line-height:1.4; letter-spacing:-.02em}
+    .card p{font-size:15.5px; color:var(--soft); margin-top:8px}
+    .c2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px}
+    .c3{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px}
+    .facts{display:grid; grid-template-columns:1.1fr 1.1fr .9fr .9fr; gap:20px; margin-top:44px}
+    .num{display:inline-block; font-size:clamp(36px,4.1vw,54px); font-weight:700; letter-spacing:-.045em; line-height:1.15; padding-right:.06em; font-variant-numeric:tabular-nums}
+    .unit{font:400 17px/1 var(--mono); color:var(--dim); margin-left:6px}
+    .facts .card .lab{color:var(--accent)}
+    .facts .card p{margin-top:6px; font-size:14.5px; line-height:1.6}
+    .facts .num{margin-top:8px}
+
+    /* sections */
+    section{padding:112px 0 0}
+    .head h2{font-size:clamp(27px,3.4vw,42px); line-height:1.22; letter-spacing:-.035em; margin-top:8px}
+    .head{margin-bottom:28px}
+    .head p.lead{font-size:18px; line-height:1.65; margin-top:14px; max-width:44em; color:var(--soft)}
+    .block{padding-top:76px}
+    .block .head h2{font-size:clamp(23px,2.6vw,32px); margin-top:4px}
+    .note{font-size:14px; line-height:1.6; color:var(--dim); margin-top:14px}
+
+    /* paper title */
+    .title{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:56px; align-items:center}
+    .title h2{display:inline-block; font-size:clamp(50px,7.6vw,96px); letter-spacing:-.05em; line-height:1.12; padding-right:.06em; margin-top:6px}
+    .title .sub{font-size:20px; font-weight:500; line-height:1.5; letter-spacing:-.01em; margin-top:10px}
+    .title .d{font-size:16.5px; color:var(--soft); margin:16px 0 24px; max-width:34em}
+    .video{position:relative; display:block; width:100%; aspect-ratio:16/9; border:0; padding:0; border-radius:28px; overflow:hidden; background:#0b0618; cursor:pointer; box-shadow:0 40px 80px -30px rgba(59,15,112,.45)}
+    .video img,.video iframe{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border:0}
+    .video .play{position:absolute; left:18px; bottom:18px; display:flex; align-items:center; gap:10px; background:#fff; color:var(--ink); border-radius:999px; padding:10px 18px 10px 16px; font:600 14px/1.3 var(--sans)}
+    .video .play::before{content:""; border-left:11px solid var(--accent); border-top:7px solid transparent; border-bottom:7px solid transparent}
+    .meta{display:grid; grid-template-columns:1.3fr 1.4fr .8fr 1.2fr; gap:14px; margin-top:44px}
+    .meta div{background:#fff; border-radius:20px; padding:16px 22px}
+    .meta b{display:block; font-size:15.5px; font-weight:600; line-height:1.5; margin-top:2px}
+
+    /* limit -> answer -> result */
+    .rows{border-bottom:1px solid var(--line)}
+    .row{display:grid; grid-template-columns:minmax(0,.95fr) 40px minmax(0,1.75fr) minmax(0,1fr); gap:20px; padding:26px 0; border-top:1px solid var(--line); align-items:start}
+    .row .ar{color:#8E86A0; padding-top:21px; font-family:var(--mono)}
+    .row h3{font-size:18.5px; line-height:1.4; letter-spacing:-.02em}
+    .row p{font-size:15.5px; color:var(--soft); margin-top:5px}
+    .row .res b{display:inline-block; font-size:25px; font-weight:700; letter-spacing:-.035em; line-height:1.3; padding-right:.08em}
+    .row .res p{font-size:14.5px; color:var(--dim); margin-top:2px}
+
+    /* figures */
+    .scroll{overflow-x:auto; padding-bottom:4px}
+    .scroll > *{min-width:700px; width:100%}
+    svg.arch{display:block; height:auto}
+    svg.arch text{font:600 15px var(--sans); fill:#1A1126; text-anchor:middle; letter-spacing:-.01em}
+    svg.arch .s{font:400 13px var(--mono); fill:#6C6478; letter-spacing:0}
+    .under{margin-top:26px}
+    .swipe{display:none}
+
+    /* the turned-down score */
+    .turn{display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,2fr); gap:44px; align-items:start}
+    .turn .big{font-size:clamp(54px,7vw,88px)}
+    .turn p{font-size:16px; color:var(--soft); margin-top:12px}
+    .pair{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+    .pair img{width:100%; border-radius:18px}
+    .pair figure{margin:0}
+    .pair figcaption{font-size:14.5px; line-height:1.55; color:var(--dim); margin-top:10px}
+    .pair figcaption b{display:block; color:var(--ink); font-weight:600}
+    .pair figcaption b.hot{color:var(--accent)}
+    .formula{display:flex; flex-wrap:wrap; align-items:center; gap:10px 28px; margin-top:28px}
+    .formula code{font:500 17px/1.5 var(--mono); color:var(--accent); white-space:nowrap}
+    .formula p{margin:0; flex:1 1 340px}
+
+    /* stripes and VHGR */
+    .trio{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 14px}
+    .trio p{margin:0 0 -4px} .trio img{width:100%; border-radius:18px}
+    .cause{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.04fr); gap:36px; align-items:center; margin-top:40px}
+    .cause img{border-radius:18px}
+    .cause h3{font-size:19px; letter-spacing:-.02em} .cause p{color:var(--soft); margin:6px 0 22px; max-width:42em} .cause p:last-child{margin-bottom:0}
+    .vh{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:48px; align-items:center}
+    .vz{display:grid; grid-template-columns:1fr 1fr; gap:16px} .vz figure,.pg4 figure,.ind figure{margin:0}
+    .z{position:relative} .z img{width:100%; border-radius:18px}
+    .z i{position:absolute; background:#fff; border-radius:3px} .z i.v{left:26%; top:18%; bottom:20%; width:4px} .z i.h{left:42%; right:12%; bottom:20%; height:4px}
+    .z i::before,.z i::after{content:""; position:absolute; border:7px solid transparent}
+    .z i.v::before{left:-5px; top:-12px; border-bottom-color:#fff} .z i.v::after{left:-5px; bottom:-12px; border-top-color:#fff}
+    .z i.h::before{top:-5px; left:-12px; border-right-color:#fff} .z i.h::after{top:-5px; right:-12px; border-left-color:#fff}
+    .z b{position:absolute; color:#fff; font:500 17px/1 var(--mono); background:rgba(26,17,38,.72); padding:6px 8px; border-radius:8px} .z .gv{left:7%; top:42%} .z .gh{left:58%; bottom:25%}
+    .vz figcaption{font-size:14.5px; line-height:1.55; color:var(--dim); margin-top:10px} .vz figcaption b{display:block; color:var(--ink); font-weight:600} .vz figcaption b.hot{color:var(--accent)}
+    .fm{background:#fff; border-radius:16px; padding:16px 20px} .fm code{font:500 16px/1.5 var(--mono); color:var(--accent); white-space:nowrap}
+    .vp{font-size:15.5px; color:var(--soft); margin:14px 0 20px}
+    .vb p{display:grid; grid-template-columns:11.5em minmax(0,1fr) max-content; align-items:center; gap:12px; padding:9px 0; border-top:1px solid var(--line); font-size:14.5px; font-weight:600}
+    .vb b{white-space:nowrap} .vb i{height:16px; border-radius:6px; background:var(--mute); width:calc(var(--w) * 1.2%)} .vb b{font:400 14.5px/1.4 var(--mono); color:var(--soft); text-align:right}
+    .vb .me{color:var(--accent)} .vb .me i{background:var(--accent)} .vb .me b{color:var(--accent); font-weight:500}
+
+    /* results */
+    .res2{display:grid; grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); gap:56px; align-items:start}
+    table{width:100%; border-collapse:collapse; font-size:16px}
+    th{font:400 13px/1.4 var(--mono); color:var(--dim); text-align:left; padding:0 0 12px}
+    td{border-top:1px solid var(--line); padding:13px 0; font-weight:600; white-space:nowrap}
+    th.r,td.r{text-align:right; padding-left:18px}
+    td.r,td .v{font:400 15.5px/1.4 var(--mono); color:var(--soft)}
+    td.t{width:52%}
+    td .b{display:flex; align-items:center; gap:12px}
+    td .b i{height:18px; border-radius:6px; background:var(--mute); width:calc(var(--w) * 1%); min-width:4px; flex:none}
+    tr.me td{color:var(--accent); font-weight:700}
+    tr.me td.r,tr.me .v{font-weight:500; color:var(--accent)}
+    tr.me .b i{background:var(--accent)}
+    td.w{font-weight:500; color:var(--ink)}
+    .side > div{padding:18px 0; border-top:1px solid var(--line)}
+    .side > div:first-child{border-top:0; padding-top:0}
+    .side p{font-size:15px; color:var(--soft); margin-top:4px}
+    .side .num{font-size:44px}
+
+    /* industry, patents, survil */
+    .ind{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:48px; align-items:center; padding:40px}
+    .ind h3{font-size:clamp(21px,2.4vw,29px); letter-spacing:-.03em; line-height:1.35} .ind p{font-size:16.5px; margin-top:14px}
+    .ind dl{margin:26px 0 0} .ind dl div{display:grid; grid-template-columns:6.5em 1fr; align-items:baseline; padding:11px 0; border-top:1px solid var(--line)}
+    .ind dd{margin:0; font-weight:600; font-size:15.5px}
+    .ind svg{display:block; width:100%; height:auto} .ind figcaption{margin-top:10px; text-align:center}
+    .ind text{font:500 23px var(--sans); fill:#1A1126; letter-spacing:-.01em} .ind text.b{font-weight:700} .ind text.s{fill:#6C6478} .ind text.w{fill:#fff; font-size:20px} .ind text.o{fill:#B5541F; font-size:20px}
+    .pg4{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 20px} .pg4 figure{margin:0} .pg4 img{display:block; width:100%; border-radius:16px} .pg4 .lab{margin-top:10px}
+    .pg4 .lab.hot{color:var(--accent)}
+    .bx{position:relative; overflow:hidden; border-radius:16px} .bx i{position:absolute; top:0; bottom:0; left:59.5%; width:5.6%; border:2.5px solid #fff; background:rgba(255,255,255,.14)}
+    .bx u{position:absolute; left:62.3%; top:55.7%; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:#F9C72F; border:2px solid #fff}
+    .cp{aspect-ratio:16/9; border-radius:16px; background:var(--bg); display:flex; align-items:center; justify-content:center; gap:26px; padding:20px}
+    .cp > div{display:flex; flex-direction:column; align-items:center; gap:8px; height:100%} .cp div img,.cp div i{flex:1 1 0; min-height:0; width:46px; border-radius:8px} .cp div i{background:#F9C72F}
+    .cp > div span{font:400 13.5px/1.3 var(--mono); color:var(--dim); text-align:center} .cp em{font-style:normal; font-size:22px; color:var(--dim)}
+    .card .cp p{margin:0 0 0 14px; text-align:left; font-size:16px; line-height:1.45} .cp p b{display:block; color:var(--ink)} .cp p b.hot{color:var(--accent); margin-top:6px}
+    .pats{display:grid; gap:24px} .pat{padding:36px 40px 40px}
+    .ph{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:14px 44px; align-items:start; margin-bottom:28px} .ph h3{font-size:23px; line-height:1.35; letter-spacing:-.02em; margin:0 0 10px} .ph p{margin:0; font-size:16.5px; line-height:1.65}
+    .shots img{width:100%; border-radius:20px; aspect-ratio:16/9; object-fit:cover}
+    .shots .lab{margin-top:10px}
+    .body{font-size:17px; line-height:1.7; color:var(--soft); max-width:46em; margin-top:26px}
+    .meta.m4{grid-template-columns:.9fr 1.7fr 1.1fr 1.1fr; margin-top:28px}
+
+    /* experience */
+    .tl{border-bottom:1px solid var(--line)}
+    .tr1{display:grid; grid-template-columns:190px minmax(0,1fr); gap:24px; padding:20px 0; border-top:1px solid var(--line)}
+    .tr1 .lab{padding-top:3px}
+    .tr1 h3{font-size:18px; letter-spacing:-.02em; line-height:1.45}
+    .tr1 h3 small{font-size:15px; font-weight:500; color:var(--dim); letter-spacing:0; margin-left:8px}
+    .tr1 p{font-size:15.5px; color:var(--soft); margin-top:3px}
+    .kv{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin-top:28px}
+    .kv .card .lab{color:var(--accent)}
+    .kv .card p{margin-top:6px}
+
+    /* closing */
+    .close{display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:56px; align-items:center}
+    .close h2{font-size:clamp(28px,3.8vw,46px); letter-spacing:-.04em; line-height:1.2; margin-top:8px}
+    .close p.d{font-size:17px; color:var(--soft); margin-top:14px; max-width:32em}
+    .close img{border-radius:28px; box-shadow:0 40px 80px -30px rgba(59,15,112,.45)}
+    .meta.m5{grid-template-columns:1.3fr 1fr 1fr 1fr}
+    footer{padding:56px 0 48px; color:var(--dim); font:400 13px/1.5 var(--mono)}
+
+    @media (max-width:1000px){
+      .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .title,.turn,.res2,.close,.vh,.ind{grid-template-columns:minmax(0,1fr); gap:36px}
+      .meta,.meta.m4,.meta.m5{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .row{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); gap:10px 28px}
+      .row .ar{display:none} .row .res{grid-column:2}
+    }
+    @media (max-width:700px){
+      :root{--rail:8px}
+      html{scroll-padding-top:76px}
+      .wrap{padding:0 18px 0 calc(var(--rail) + 18px)}
+      .navIn{height:64px; gap:10px}
+      .cover{padding-top:20px}
+      .ph{grid-template-columns:1fr} .pat{padding:24px} .pg4{grid-template-columns:1fr; gap:18px} .cmpFoot{flex-wrap:wrap}
+      .duo{grid-template-columns:1fr; gap:10px} .duo img{border-radius:16px}
+      section{padding-top:84px} .block{padding-top:60px}
+      .c2,.c3,.kv,.facts{grid-template-columns:minmax(0,1fr); gap:14px}
+      .meta,.meta.m4,.meta.m5{grid-template-columns:minmax(0,1fr); gap:10px; margin-top:30px}
+      .card{padding:24px}
+      .row{grid-template-columns:minmax(0,1fr); gap:12px} .row .res{grid-column:1}
+      .scroll{margin-right:-18px; padding-right:18px}
+      .swipe{display:block}
+      .pair{gap:10px} .pair img{border-radius:12px}
+      .formula code{font-size:14px}
+      .tr1{grid-template-columns:minmax(0,1fr); gap:0}
+      .tr1 h3 small{display:block; margin-left:0}
+      th{white-space:nowrap; font-size:12px; letter-spacing:-.02em}
+      th.r,td.r{padding-left:10px} table{font-size:14.5px} td.r,td .v{font-size:13.5px}
+      td.t{width:36%} td:first-child{padding-right:12px} td .b{gap:6px} td .b i{width:calc(var(--w) * .55%); height:14px; min-width:3px}
+      .scroll > *{min-width:760px}
+      .trio{grid-template-columns:1fr 1fr; gap:8px} .trio p.cam{display:none} .trio p.hd{order:-1; margin:2px 0 -2px} .trio img.cam:first-of-type{order:-2} .trio img.cam{grid-column:1/-1; aspect-ratio:2/1; object-fit:cover; object-position:50% 80%} .trio img{border-radius:12px} .trio .wide{display:none}
+      .cause{grid-template-columns:minmax(0,1fr); gap:20px} .ind{padding:26px 24px; gap:28px} .ind figure{margin:0 -12px} .ind text{font-size:28px} .ind text.w{font-size:22px} .ind text.o{font-size:25px} .ind text.x{display:none !important} .ind text.s{font-size:24px}
+      .cp{gap:8px; padding:9px 6px} .cp > div span{display:none} .cp div img,.cp div i{width:18px}
+      .vz{gap:10px} .vz .z img{border-radius:12px} .z b{font-size:13px; padding:4px 5px} .fm code{font-size:13px} .fm{padding:14px 16px} .vb p{grid-template-columns:8.6em minmax(0,1fr) max-content; gap:8px; font-size:13.5px}
+    }
+    @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
   </style>
 </head>
-
 <body>
-  <canvas id="particleLayer" class="particleLayer" aria-hidden="true"></canvas>
-  <div class="bgOrbs" aria-hidden="true">
-    <div class="orb o1"></div>
-    <div class="orb o2"></div>
-    <div class="orb o3"></div>
-  </div>
-  <div class="wrap">
-    <section class="hero">
-      <div class="sectionHead">
-        <h2>I am</h2>
+  <div class="rail" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="wrap navIn">
+      <nav class="tabs" id="tabs" aria-label="Sections">
+        <a href="#justdepth" style="--c:#2E0F5E">01 JustDepth</a>
+        <a href="#industry" style="--c:#5E1F78">02 <span class="en">Industry</span><span class="ko">산학과제</span></a>
+        <a href="#patents" style="--c:#8C2981">03 <span class="en">Patents</span><span class="ko">특허</span></a>
+        <a href="#survil" style="--c:#B02D6E">04 Survil</a>
+        <a href="#experience" style="--c:#C4375F">05 <span class="en">Experience</span><span class="ko">경력</span></a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-set="en">EN</button><button type="button" data-set="ko">KO</button>
       </div>
-      <div class="card heroMain reveal">
-        <div class="heroMain">
-          <div class="idRow">
-            <div class="avatar">
-              <img src="assets/profile.png" alt="Yun Wooyung profile photo">
-            </div>
-            <div class="nameRow">
-              <h1>Yun <span class="grad">Wooyung</span></h1>
-              <span class="degree">M.S., Ajou University</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap cover" id="top">
+      <p class="lab">R&amp;D PORTFOLIO</p>
+      <h1 class="g"><span class="en">Wooyung Yun</span><span class="ko">윤우영</span></h1>
+      <p class="say"><span class="en">Radar-camera depth that works in practice, not just on the leaderboard</span><span class="ko">점수만이 아니라 실제로 쓸 수 있는 Radar-Camera depth 연구</span></p>
+      <div class="who">
+        <div class="me">
+          <img src="assets/profile.jpg" alt="" width="52" height="52">
+          <span><span class="en">M.S. in AI, Ajou University<br>First author, IEEE Robotics and Automation Letters</span><span class="ko">아주대학교 인공지능학과 석사<br>IEEE Robotics and Automation Letters 제1저자</span></span>
+        </div>
+        <div class="btns">
+          <a class="btn pri" href="mailto:woodolly17@gmail.com">woodolly17@gmail.com</a>
+          <a class="btn" href="https://github.com/TPyun" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="https://scholar.google.com/citations?hl=ko&amp;user=yhcJIvMAAAAJ" target="_blank" rel="noopener">Google Scholar</a>
+          <a class="btn" href="https://www.linkedin.com/in/wooyung-yun-2b5ab1407/" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+
+      <div class="duo">
+        <figure><img src="assets/scene-main-rgb.jpg" alt="Front camera image of a truck, a car and a pedestrian" width="1600" height="896"><figcaption><span class="en">Camera</span><span class="ko">카메라</span></figcaption></figure>
+        <figure><img src="assets/scene-main-depth.jpg" alt="Depth map predicted by JustDepth for the same scene" width="1600" height="896"><figcaption><span class="en">JustDepth prediction</span><span class="ko">JustDepth 예측</span></figcaption></figure>
+      </div>
+      <div class="cmpFoot">
+        <p class="note"><span class="en">Dense depth from one camera image and one radar frame (nuScenes).</span><span class="ko">카메라 image 한 장과 Radar 한 프레임으로 예측한 depth map(nuScenes).</span></p>
+        <div class="scale lab"><span><span class="en">near</span><span class="ko">가까움</span></span><i></i><span><span class="en">far</span><span class="ko">멂</span></span></div>
+      </div>
+
+      <div class="facts">
+        <div class="card"><p class="lab" style="margin:0"><span class="en">Speed</span><span class="ko">속도</span></p><span class="num g">14.8</span><span class="unit">ms</span><p><span class="en">JustDepth on an RTX 4070 Ti. The previous fastest model takes 51.1&nbsp;ms.</span><span class="ko">JustDepth, RTX 4070 Ti 기준. 기존 최고속 모델은 51.1&nbsp;ms.</span></p></div>
+        <div class="card"><p class="lab" style="margin:0"><span class="en">False stripes</span><span class="ko">가짜 줄무늬</span></p><span class="num g"><span class="en">Fewest</span><span class="ko">최저</span></span><p><span class="en">Even the best-MAE model draws stripes that do not exist. JustDepth has the fewest of the methods compared.</span><span class="ko">MAE 1위 모델의 depth map에도 생기는 가짜 가로 줄무늬가 비교 모델 중 가장 적음.</span></p></div>
+        <div class="card"><p class="lab" style="margin:0"><span class="en">Paper</span><span class="ko">논문</span></p><span class="num">RA-L</span><p><span class="en">First author, 2026</span><span class="ko">제1저자, 2026년 게재</span></p></div>
+        <div class="card"><p class="lab" style="margin:0"><span class="en">Patents</span><span class="ko">특허</span></p><span class="num"><span class="en">2</span><span class="ko">2건</span></span><p><span class="en">Applications filed, 2025</span><span class="ko">2025년 출원</span></p></div>
+      </div>
+    </div>
+
+    <!-- 01 JUSTDEPTH -->
+    <section id="justdepth">
+      <div class="wrap">
+        <div class="title">
+          <div>
+            <p class="lab"><span class="en">Paper · IEEE RA-L 2026</span><span class="ko">논문 · IEEE RA-L 2026</span></p>
+            <h2 class="g">JustDepth</h2>
+            <p class="sub">Real-Time Radar-Camera Depth Estimation<br>With Single-Scan LiDAR Supervision</p>
+            <p class="d"><span class="en">A real-time model that predicts the distance of every pixel from a camera image and radar points. The training targets come from LiDAR.</span><span class="ko">카메라 image와 Radar point로 image의 모든 pixel까지 거리를 예측하는 실시간 모델. 학습 정답(GT)은 LiDAR로 생성.</span></p>
+            <div class="btns">
+              <a class="btn pri" href="https://doi.org/10.1109/LRA.2026.3655274" target="_blank" rel="noopener"><span class="en">Paper</span><span class="ko">논문</span></a>
+              <a class="btn" href="https://arxiv.org/abs/2607.22172" target="_blank" rel="noopener">arXiv</a>
+              <a class="btn" href="https://github.com/TPyun/JustDepth" target="_blank" rel="noopener"><span class="en">Code</span><span class="ko">코드</span></a>
             </div>
           </div>
+          <button class="video" id="video" type="button" data-id="EURdRO6OfS0" aria-label="Play the JustDepth demo video">
+            <img src="assets/scene-main-depth.jpg" alt="" loading="lazy">
+            <span class="play"><span class="en">Watch the demo</span><span class="ko">데모 영상 보기</span></span>
+          </button>
+        </div>
+        <div class="meta">
+          <div><span class="lab"><span class="en">Role</span><span class="ko">역할</span></span><b><span class="en">First author. Full model design and implementation</span><span class="ko">제1저자 · 모델 전체 설계와 구현</span></b></div>
+          <div><span class="lab"><span class="en">Published</span><span class="ko">게재</span></span><b>IEEE RA-L Vol. 11, No. 3, <span style="white-space:nowrap">pp. 2770–2777</span></b></div>
+          <div><span class="lab"><span class="en">Dataset</span><span class="ko">데이터셋</span></span><b>nuScenes</b></div>
+          <div><span class="lab"><span class="en">Model</span><span class="ko">모델</span></span><b>15.81 M params · 14.8&nbsp;ms</b></div>
+        </div>
 
-          <p class="sub">
-            I build real-time depth estimation systems using radar and camera data.
-          </p>
-          <div class="ctaRow">
-            <a class="btn" href="https://scholar.google.com/citations?hl=ko&user=yhcJIvMAAAAJ" target="_blank" rel="noreferrer">Google Scholar ↗</a>
-            <a class="btn" href="https://github.com/TPyun" target="_blank" rel="noreferrer">GitHub ↗</a>
-            <a class="btn" href="mailto:woodolly17@gmail.com">woodolly17@gmail.com</a>
+        <div class="block">
+          <div class="head">
+            <p class="lab hot"><span class="en">The problem</span><span class="ko">문제</span></p>
+            <h2><span class="en">Even the best-scoring model filled its depth maps with false stripes</span><span class="ko">MAE 1위 모델의 depth map에도 가득한 가짜 줄무늬</span></h2>
+            <p class="lead"><span class="en">GET-UP has the lowest published MAE, yet its depth map draws stripes that do not exist in the scene. People break into slices.</span><span class="ko">GET-UP은 기존 논문 중 MAE가 가장 낮은 모델. 그런데도 실제로 없는 줄무늬가 생기고, 사람의 형태가 층층이 끊어짐.</span></p>
+          </div>
+          <div class="trio">
+            <p class="lab cam"><span class="en">Camera</span><span class="ko">카메라</span></p><p class="lab hd">GET-UP<span class="wide"> · <span class="en">best published MAE</span><span class="ko">MAE 1위</span></span></p><p class="lab hot hd">JustDepth</p>
+            <img class="cam" src="assets/stripe-6-rgb.jpg" width="800" height="600" alt="Two people on a crosswalk at night"><img src="assets/stripe-6-getup.jpg" width="800" height="600" alt="GET-UP depth map of the night scene, covered in horizontal stripes"><img src="assets/stripe-6-ours.jpg" width="800" height="600" alt="JustDepth depth map of the night scene, with a clean outline of the people">
+            <img class="cam" src="assets/stripe-3-rgb.jpg" width="800" height="600" loading="lazy" alt="Pedestrians on a crosswalk in daylight"><img src="assets/stripe-3-getup.jpg" width="800" height="600" loading="lazy" alt="GET-UP depth map in which the pedestrians are cut into slices"><img src="assets/stripe-3-ours.jpg" width="800" height="600" loading="lazy" alt="JustDepth depth map with clear pedestrian outlines">
+          </div>
+          <p class="note"><span class="en">nuScenes test set, same crop of the same frame.</span><span class="ko">nuScenes test set, 같은 프레임의 같은 영역.</span></p>
+          <div class="cause">
+            <img src="assets/stripe-6-lidar.jpg" width="800" height="600" loading="lazy" alt="LiDAR target of the night scene. Points exist only along horizontal scan lines.">
+            <div>
+              <h3><span class="en">Why stripes appear</span><span class="ko">줄무늬가 생기는 이유</span></h3>
+              <p><span class="en">The training target comes from LiDAR, which has points only along horizontal scan lines (pictured). The model learns to be right on those lines and leaves the gaps wrong.</span><span class="ko">학습 정답인 LiDAR는 가로 scan line 위에만 point가 존재(그림). 모델은 그 줄 위만 맞추도록 학습되고, 줄 사이는 틀린 값으로 남음.</span></p>
+              <h3><span class="en">Why the score misses them</span><span class="ko">점수에 드러나지 않는 이유</span></h3>
+              <p><span class="en">MAE is also measured only at LiDAR points. Errors between the lines never enter the score, so a striped map can still rank first.</span><span class="ko">MAE도 LiDAR point가 있는 곳에서만 계산. 줄 사이의 오차는 점수에 들어가지 않아, 줄무늬가 심해도 1위가 가능.</span></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="head">
+            <p class="lab">VHGR · Vertical-Horizontal Gradient Ratio</p>
+            <h2><span class="en">So I defined a metric that measures the stripes</span><span class="ko">그래서 직접 정의한 줄무늬 지표</span></h2>
+          </div>
+          <div class="vh">
+            <div class="vz">
+              <figure><div class="z"><img src="assets/vhgr-getup.jpg" width="800" height="600" loading="lazy" alt="Close-up of the GET-UP stripes"><i class="v" style="--s:5px"></i><i class="h" style="--s:2px"></i><b class="gv">Gv</b><b class="gh">Gh</b></div><figcaption><b><span class="en">Stripes</span><span class="ko">줄무늬 있음</span></b><span class="en">Depth jumps going up and down (Gv), barely changes sideways (Gh)</span><span class="ko">위아래(Gv)로는 거리가 계속 바뀌고, 좌우(Gh)로는 거의 그대로</span></figcaption></figure>
+              <figure><div class="z"><img src="assets/vhgr-ours.jpg" width="800" height="600" loading="lazy" alt="The same area predicted by JustDepth, without stripes"></div><figcaption><b class="hot"><span class="en">No stripes</span><span class="ko">줄무늬 없음</span></b><span class="en">Depth changes only at real object edges</span><span class="ko">실제 물체의 경계에서만 거리가 변화</span></figcaption></figure>
+            </div>
+            <div>
+              <div class="fm"><code>VHGR = (Gv − Gh) / (Gv + Gh + ε)</code></div>
+              <p class="vp"><span class="en">Gv and Gh are the vertical and horizontal depth gradients. More stripes give a higher VHGR.</span><span class="ko">Gv와 Gh는 depth의 vertical·horizontal gradient. 줄무늬가 많을수록 높은 값.</span></p>
+              <div class="vb">
+                <p><span><span class="en">JustDepth without rotation</span><span class="ko">JustDepth (Rotation 없음)</span></span><i style="--w:82.22"></i><b>0.8222</b></p>
+                <p><span>GET-UP</span><i style="--w:52.1"></i><b>0.5210</b></p>
+                <p><span>RadarNet</span><i style="--w:38.13"></i><b>0.3813</b></p>
+                <p><span>Li et al.</span><i style="--w:18.68"></i><b>0.1868</b></p>
+                <p class="me"><span>JustDepth</span><i style="--w:17.67"></i><b>0.1767</b></p>
+              </div>
+              <p class="note"><span class="en">Lower is better. Average over the nuScenes test set.</span><span class="ko">낮을수록 좋음. nuScenes test set 평균.</span></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="head">
+            <h2><span class="en">Why I turned down the best MAE</span><span class="ko">MAE 1위를 포기하고 줄무늬를 없앤 이유</span></h2>
+            <p class="lead"><span class="en">With stripes left in, my own model halved the best published MAE. I removed them anyway.</span><span class="ko">줄무늬를 그대로 두면 내 모델의 MAE도 기존 최저의 절반 수준. 그래도 줄무늬 제거를 선택.</span></p>
+          </div>
+          <div class="turn">
+            <div>
+              <p class="lab" style="margin:0"><span class="en">Without rotation · MAE 0–70&nbsp;m</span><span class="ko">Rotation 없이 학습 · MAE 0–70&nbsp;m</span></p>
+              <span class="num big g">794.1</span><span class="unit">mm</span>
+              <p><span class="en">About half of the best published score, 1541.0&nbsp;mm by GET-UP. I could have reported it as state of the art.</span><span class="ko">기존 최저인 GET-UP(1541.0&nbsp;mm)의 절반 수준. SOTA라고 쓸 수 있었던 수치.</span></p>
+              <p><span class="en">But the distances between the lines are wrong, and a robot or car cannot use such a map. I gave up first place and removed the stripes.</span><span class="ko">하지만 줄 사이 거리가 틀려 로봇·차량이 쓸 수 없는 depth map. 1위를 포기하고 줄무늬를 제거.</span></p>
+            </div>
+            <div class="pair">
+              <figure><img src="assets/jd-no-rotation.webp" width="496" height="277" loading="lazy" alt="Depth map trained without rotation, covered in horizontal stripes"><figcaption><b><span class="en">Without rotation</span><span class="ko">Rotation 없음</span></b>MAE 794.1&nbsp;mm<br>VHGR 0.8222</figcaption></figure>
+              <figure><img src="assets/jd-final.webp" width="496" height="277" loading="lazy" alt="Depth map of the final model, with clear outlines of pedestrians"><figcaption><b class="hot"><span class="en">Final model</span><span class="ko">최종 모델</span></b>MAE 1674.0&nbsp;mm<br>VHGR 0.1767</figcaption></figure>
+            </div>
+          </div>
           </div>
 
-          <div class="metaGrid">
-            <div class="mini">
-              <b>Now</b>
-              <span>Depth Estimation, Temporal Fusion, 4D Radar</span>
+        <div class="block">
+          <div class="head">
+            <h2><span class="en">Three limits of prior work, one answer each</span><span class="ko">기존 방법의 세 가지 한계와 대응</span></h2>
+          </div>
+          <div class="rows">
+            <div class="row">
+              <div><span class="lab hot"><span class="en">Limit 1</span><span class="ko">한계 1</span></span><h3><span class="en">Slow inference</span><span class="ko">느린 추론 속도</span></h3><p><span class="en">Most models build an intermediate depth map, then refine it with a second network.</span><span class="ko">중간 depth map을 먼저 만들고 두 번째 network로 refine하는 구조가 다수.</span></p></div>
+              <span class="ar" aria-hidden="true">→</span>
+              <div><span class="lab"><span class="en">Answer</span><span class="ko">해결</span></span><h3><span class="en">Single-stage network</span><span class="ko">Single-stage 구조</span></h3><p><span class="en">One network predicts the depth map in one pass. Computation stays the same however many radar points arrive.</span><span class="ko">Network 하나로 depth map을 한 번에 예측. Radar point 수가 늘어도 연산량은 그대로.</span></p></div>
+              <div class="res"><span class="lab"><span class="en">Result</span><span class="ko">결과</span></span><br><b class="g">14.8&nbsp;ms</b><p><span class="en">Compared single-frame models: 51.1–587.6&nbsp;ms on the same GPU</span><span class="ko">비교한 single-frame 모델은 같은 GPU에서 51.1–587.6&nbsp;ms</span></p></div>
             </div>
-            <div class="mini">
-              <b>Interested in</b>
-              <span>Depth Estimation, Sensor Fusion, Radar, Game Development</span>
+            <div class="row">
+              <div><span class="lab hot"><span class="en">Limit 2</span><span class="ko">한계 2</span></span><h3><span class="en">Expensive training data</span><span class="ko">비싼 학습 데이터</span></h3><p><span class="en">A single LiDAR scan is sparse, so others stack many scans or add segmentation labels.</span><span class="ko">LiDAR는 한 번 scan하면 듬성듬성해서, 여러 장을 누적하거나 segmentation label을 추가.</span></p></div>
+              <span class="ar" aria-hidden="true">→</span>
+              <div><span class="lab"><span class="en">Answer</span><span class="ko">해결</span></span><h3><span class="en">Single-scan LiDAR only</span><span class="ko">Single-scan LiDAR만으로 학습</span></h3><p><span class="en">No extra labels and no stacking. A decoder used only in training makes up for the sparse target: MAE 1712.4 → 1674.0&nbsp;mm.</span><span class="ko">추가 label과 누적 없이 학습. 학습에만 쓰는 보조 decoder로 MAE 1712.4 → 1674.0&nbsp;mm.</span></p></div>
+              <div class="res"><span class="lab"><span class="en">Result</span><span class="ko">결과</span></span><br><b class="g"><span class="en">1 scan</span><span class="ko">1 프레임</span></b><p><span class="en">GET-UP, the best-MAE model, stacks 161 LiDAR frames per target</span><span class="ko">MAE 1위 GET-UP은 GT 하나에 LiDAR 161프레임 누적</span></p></div>
+            </div>
+            <div class="row">
+              <div><span class="lab hot"><span class="en">Limit 3</span><span class="ko">한계 3</span></span><h3><span class="en">Stripes in the depth map</span><span class="ko">Depth map의 가로 줄무늬</span></h3><p><span class="en">LiDAR targets exist only along scan lines. The model copies that pattern and draws stripes.</span><span class="ko">LiDAR 정답은 scan line 위에만 존재. 모델이 이 패턴을 따라 그려 줄무늬(stripe artifact) 발생.</span></p></div>
+              <span class="ar" aria-hidden="true">→</span>
+              <div><span class="lab"><span class="en">Answer</span><span class="ko">해결</span></span><h3>Rotation augmentation</h3><p><span class="en">Rotating image, radar, and LiDAR together changes the scan-line direction in every sample, so the pattern cannot be memorized.</span><span class="ko">Image·Radar·LiDAR를 같은 각도로 회전시켜 샘플마다 scan line 방향을 변경, 패턴 암기를 방지.</span></p></div>
+              <div class="res"><span class="lab"><span class="en">Result</span><span class="ko">결과</span></span><br><b class="g"><span class="en">Lowest VHGR</span><span class="ko">VHGR 최저</span></b><p><span class="en">JustDepth 0.1767, GET-UP 0.5210</span><span class="ko">JustDepth 0.1767 · GET-UP 0.5210</span></p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="head">
+            <h2><span class="en">Architecture: one pass, no intermediate depth</span><span class="ko">구조: 중간 단계 없이 한 번에 예측</span></h2>
+          </div>
+          <div class="scroll">
+          <svg class="arch" viewBox="0 0 1120 236" role="img" aria-label="JustDepth architecture. Image and fixed-width 1D radar pass through their encoders into a Height Fusion Block, then an eight-layer GNN and a depth decoder output the depth map. A confidence decoder branches off for training only.">
+            <defs>
+              <marker id="a" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" markerWidth="11" markerHeight="11" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="#8E86A0"/></marker>
+              <marker id="b" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" markerWidth="11" markerHeight="11" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="#B02D6E"/></marker>
+              <clipPath id="k1"><rect x="1" y="16" width="150" height="84" rx="14"/></clipPath>
+              <clipPath id="k2"><rect x="969" y="16" width="150" height="84" rx="14"/></clipPath>
+            </defs>
+            <g stroke="#8E86A0" stroke-width="1.8" fill="none">
+              <path d="M155 58H187" marker-end="url(#a)"/><path d="M155 190H187" marker-end="url(#a)"/>
+              <path d="M333 58H377" marker-end="url(#a)"/><path d="M333 190H377" marker-end="url(#a)"/>
+              <path d="M543 58H585" marker-end="url(#a)"/><path d="M731 58H773" marker-end="url(#a)"/><path d="M919 58H963" marker-end="url(#a)"/>
+            </g>
+            <g stroke="#B02D6E" stroke-width="1.8" stroke-dasharray="5 5" fill="none">
+              <path d="M543 190H773" marker-end="url(#b)"/><path d="M919 190H963" marker-end="url(#b)"/>
+            </g>
+            <image href="assets/scene-main-rgb.jpg" x="1" y="16" width="150" height="84" preserveAspectRatio="xMidYMid slice" clip-path="url(#k1)"/>
+            <text class="s" x="76" y="119">Image</text>
+            <rect x="1" y="162" width="150" height="56" rx="14" fill="#FBE6EE" stroke="#B02D6E" stroke-width="1.8"/>
+            <text x="76" y="185">Radar</text><text x="76" y="205">Fixed-width 1D</text>
+            <g fill="#fff" stroke="#CBC4D9" stroke-width="1.5">
+              <rect x="190" y="30" width="142" height="56" rx="14"/><rect x="190" y="162" width="142" height="56" rx="14"/><rect x="776" y="30" width="142" height="56" rx="14"/>
+            </g>
+            <text x="261" y="63">Image Encoder</text><text x="261" y="195">Radar Encoder</text><text x="847" y="63">Depth Decoder</text>
+            <rect x="380" y="30" width="162" height="188" rx="14" fill="#FBE6EE" stroke="#B02D6E" stroke-width="1.8"/>
+            <text x="461" y="120">Height</text><text x="461" y="141">Fusion Block</text>
+            <rect x="588" y="30" width="142" height="56" rx="14" fill="#FBE6EE" stroke="#B02D6E" stroke-width="1.8"/>
+            <text x="659" y="63">GNN × 8</text>
+            <image href="assets/scene-main-depth.jpg" x="969" y="16" width="150" height="84" preserveAspectRatio="xMidYMid slice" clip-path="url(#k2)"/>
+            <text class="s" x="1044" y="119">Depth map</text>
+            <rect x="776" y="162" width="142" height="56" rx="14" fill="#F2F0F6" stroke="#B02D6E" stroke-width="1.8" stroke-dasharray="6 5"/>
+            <text x="847" y="185">Confidence</text><text x="847" y="205">Decoder</text>
+            <rect x="969" y="162" width="150" height="56" rx="14" fill="#F2F0F6" stroke="#B02D6E" stroke-width="1.8" stroke-dasharray="6 5"/>
+            <text x="1044" y="195">Confidence map</text>
+            <text class="s" x="658" y="180">Training only</text>
+          </svg>
+          </div>
+          <p class="note swipe"><span class="en">Swipe sideways to see the whole figure.</span><span class="ko">옆으로 밀면 그림 전체 확인 가능.</span></p>
+          <div class="c3 under">
+            <div class="card"><h3><span class="en">Fixed-width 1D radar</span><span class="ko">Fixed-width 1D Radar 표현</span></h3><p><span class="en">All radar points in a frame are packed into one fixed-width row, so computation does not depend on the number of points.</span><span class="ko">한 프레임의 Radar point를 모두 fixed-width 1D로 압축. Point 개수와 무관하게 연산량 일정.</span></p></div>
+            <div class="card"><h3><span class="en">Height Fusion Block and GNN</span><span class="ko">Height Fusion Block과 GNN</span></h3><p><span class="en">The block aligns radar with image features. The 8-layer GNN then spreads depth across the whole scene.</span><span class="ko">Radar와 image feature를 정렬해 fusion. 8-layer GNN이 depth 정보를 장면 전체로 propagate.</span></p></div>
+            <div class="card"><h3>Training-only Confidence Decoder</h3><p><span class="en">Per-pixel confidence guides training and is removed at inference, so it adds no latency.</span><span class="ko">Pixel별 confidence는 학습에만 사용. 추론 때는 떼어 내므로 추론 시간은 그대로.</span></p></div>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="head">
+            <p class="lab">Height Fusion Block</p>
+            <h2><span class="en">Placing radar depth, which has no height, at the right height</span><span class="ko">높이 없는 Radar 거리를 맞는 높이에 배치</span></h2>
+          </div>
+          <div class="scroll">
+            <img class="en" src="assets/jd-height-fusion-en.webp" width="1664" height="450" loading="lazy" alt="Height Fusion Block on a real nuScenes scene. The radar depth of a column is copied over the height, concatenated with the image features, and column attention places 16.6 m at the height of the car.">
+            <img class="ko" src="assets/jd-height-fusion-ko.webp" width="1664" height="450" loading="lazy" alt="실제 nuScenes 장면의 Height Fusion Block. 한 세로줄의 Radar 거리를 높이 방향으로 복사하고 image feature와 합친 뒤, self-attention으로 16.6 m를 승용차 높이에 배치하는 과정.">
+          </div>
+          <p class="note swipe"><span class="en">Swipe sideways to see the whole figure.</span><span class="ko">옆으로 밀면 그림 전체 확인 가능.</span></p>
+          <div class="c3 under">
+            <div class="card"><h3><span class="en">Why it is needed</span><span class="ko">필요한 이유</span></h3><p><span class="en">The radar row carries no height. From the input alone, 16.6&nbsp;m could belong to the sky, the car, or the road.</span><span class="ko">Radar 1D 입력에는 높이가 없음. 16.6 m가 하늘, 승용차, 도로 중 어디의 거리인지 입력만으로는 알 수 없음.</span></p></div>
+            <div class="card"><h3><span class="en">How it works</span><span class="ko">연산</span></h3><p><span class="en">Self-attention runs only inside each image column. All columns share the same weights and run in parallel.</span><span class="ko">같은 세로줄 안에서만 self-attention. 모든 세로줄을 같은 weight로 병렬 처리.</span></p></div>
+            <div class="card"><h3><span class="en">Effect</span><span class="ko">효과</span></h3><p><span class="en">Adding self-attention lowers MAE from 1738.7 to 1674.0&nbsp;mm. Its cost grows only linearly with image width.</span><span class="ko">Self-attention을 넣어 MAE 1738.7 → 1674.0&nbsp;mm. 연산량은 image 폭에 비례.</span></p></div>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="head">
+            <p class="lab">Confidence GT</p>
+            <h2><span class="en">Label 1 only where radar and LiDAR agree within 0.5&nbsp;m</span><span class="ko">Radar와 LiDAR 거리가 0.5&nbsp;m 안에서 맞는 곳만 1</span></h2>
+          </div>
+          <div class="scroll">
+            <img class="en" src="assets/jd-confidence-gt-en.webp" width="1664" height="714" loading="lazy" alt="How the confidence target is made on a real nuScenes scene: interpolate LiDAR, compare it with the radar depth of each column, and mark pixels within 0.5 m as 1.">
+            <img class="ko" src="assets/jd-confidence-gt-ko.webp" width="1664" height="714" loading="lazy" alt="실제 nuScenes 장면에서 confidence GT를 만드는 과정. LiDAR를 보간하고 세로줄마다 Radar 거리와 비교해, 차이가 0.5 m 미만인 pixel을 1로 표시.">
+          </div>
+          <p class="note swipe"><span class="en">Swipe sideways to see the whole figure.</span><span class="ko">옆으로 밀면 그림 전체 확인 가능.</span></p>
+          <p class="note"><span class="en">Used only in training, so inference time does not change. MAE 1712.4 → 1674.0&nbsp;mm.</span><span class="ko">학습에만 사용해 추론 시간은 그대로. MAE 1712.4 → 1674.0&nbsp;mm.</span></p>
+        </div>
+
+        <div class="block">
+          <div class="head">
+            <h2><span class="en">Result: fastest, with the fewest stripes</span><span class="ko">결과: 가장 빠르고, 줄무늬 최저</span></h2>
+          </div>
+          <div class="res2">
+            <div>
+              <table>
+                <thead><tr><th>Method</th><th><span class="en">Latency (ms)</span><span class="ko">추론 시간 (ms)</span></th><th class="r">MAE (mm)</th><th class="r">VHGR</th></tr></thead>
+                <tbody>
+                  <tr><td>GET-UP</td><td class="t"><div class="b"><i style="--w:72"></i><span class="v">587.6</span></div></td><td class="r">1541.0</td><td class="r w">0.5210</td></tr>
+                  <tr><td>RadarNet</td><td class="t"><div class="b"><i style="--w:34.7"></i><span class="v">283.4</span></div></td><td class="r">2073.2</td><td class="r">0.3813</td></tr>
+                  <tr><td>CaFNet</td><td class="t"><div class="b"><i style="--w:14.2"></i><span class="v">115.9</span></div></td><td class="r">2010.0</td><td class="r">–</td></tr>
+                  <tr><td>LiRCDepth</td><td class="t"><div class="b"><i style="--w:7.4"></i><span class="v">60.3</span></div></td><td class="r">1898.0</td><td class="r">–</td></tr>
+                  <tr><td>Li et al.</td><td class="t"><div class="b"><i style="--w:6.3"></i><span class="v">51.1</span></div></td><td class="r">1822.9</td><td class="r">0.1868</td></tr>
+                  <tr class="me"><td>JustDepth</td><td class="t"><div class="b"><i style="--w:1.8"></i><span class="v">14.8</span></div></td><td class="r">1674.0</td><td class="r">0.1767</td></tr>
+                </tbody>
+              </table>
+              <p class="note"><span class="en">nuScenes test set, RTX 4070 Ti, MAE at 0–70&nbsp;m. Lower is better for all three. A dash means the paper has no VHGR for it.</span><span class="ko">nuScenes test set · RTX 4070 Ti 기준 · MAE 0–70&nbsp;m · 세 지표 모두 낮을수록 좋음 · –는 논문에 VHGR 값 없음</span></p>
+            </div>
+            <div class="side">
+              <div><span class="num g">39.7×</span><p><span class="en">Faster than GET-UP (587.6&nbsp;ms), the model with the best MAE.</span><span class="ko">MAE 1위 GET-UP(587.6&nbsp;ms)보다 빠른 추론.</span></p></div>
+              <div><span class="num">3×</span><span class="unit"><span class="en">or more</span><span class="ko">이상</span></span><p><span class="en">Faster than Li et al. (51.1&nbsp;ms), the previous fastest, with 8.17% lower MAE.</span><span class="ko">기존 최고속 Li et al.(51.1&nbsp;ms)보다 3배 이상 빠르고, MAE도 8.17% 낮은 수준.</span></p></div>
             </div>
           </div>
         </div>
       </div>
-
     </section>
 
-    <section id="papers" class="section">
-      <div class="sectionHead">
-        <h2>Papers</h2>
-      </div>
-
-      <div class="grid">
-        <article class="proj reveal">
-          <div class="projTop">
-            <h3 class="projTitle">JustDepth: Real-Time Radar-Camera Depth Estimation With Single-Scan LiDAR Supervision.</h3>
-            <span class="badge">Paper</span>
+    <!-- 02 INDUSTRY -->
+    <section id="industry">
+      <div class="wrap">
+        <div class="head"><p class="lab">02</p><h2><span class="en">Industry project</span><span class="ko">산학과제</span></h2></div>
+        <div class="card ind">
+          <div>
+            <h3><span class="en">Radar-based detection of objects hidden behind walls</span><span class="ko">벽 뒤에 가려진 객체를 Radar로 찾는 과제</span></h3>
+            <p><span class="en">A camera cannot see around a corner. Radar can, because its signal bounces off walls.</span><span class="ko">카메라는 모퉁이 뒤를 볼 수 없지만, Radar 신호는 벽에 튕겨 모퉁이 뒤까지 도달.</span></p>
+            <dl>
+              <div><dt class="lab"><span class="en">Partner</span><span class="ko">협력사</span></dt><dd><span class="en">Samsung Electro-Mechanics</span><span class="ko">삼성전기</span></dd></div>
+              <div><dt class="lab"><span class="en">Role</span><span class="ko">역할</span></dt><dd>Research PM</dd></div>
+              <div><dt class="lab"><span class="en">Period</span><span class="ko">기간</span></dt><dd>2024.05–2025.03</dd></div>
+            </dl>
           </div>
-          <p>Designed a real-time radar-camera depth estimation architecture with single-scan LiDAR supervision, achieving 14.8 ms inference on an RTX 4070 Ti - approximately 39.7× faster than GET-UP.</p>
-          <div class="tagRow">
-            <span class="tag">IEEE RA-L 2026</span>
-            <span class="tag">PyTorch</span>
-            <span class="tag">Sensor Fusion</span>
-            <span class="tag">Depth Estimation</span>
-          </div>
-          <div class="projActions">
-            <a class="link" href="https://github.com/TPyun/JustDepth" target="_blank" rel="noreferrer">Code ↗</a>
-            <a class="link" href="https://ieeexplore.ieee.org/abstract/document/11358657" target="_blank" rel="noreferrer">Paper ↗</a>
-            <a class="link" href="https://youtu.be/EURdRO6OfS0" target="_blank" rel="noreferrer">Video ↗</a>
-          </div>
-        </article>
-
-        <article class="proj reveal">
-          <div class="projTop">
-            <h3 class="projTitle">Efficient Deep Learning Approaches for Processing Ultra-widefield Retinal Imaging</h3>
-            <span class="badge">Paper</span>
-          </div>
-          <p>Efficient deep learning methods for analyzing ultra-widefield retinal images in diabetic retinopathy diagnosis.</p>
-          <div class="tagRow">
-            <span class="tag">MICCAI Challenge 2024</span>
-            <span class="tag">Diabetic Retinopathy</span>
-          </div>
-          <div class="projActions">
-            <a class="link" href="https://link.springer.com/chapter/10.1007/978-3-031-89388-9_13" target="_blank" rel="noreferrer">Paper ↗</a>
-          </div>
-        </article>
+          <figure><svg viewBox="0 0 760 560" role="img" aria-label="Top view of a T-shaped road. The radar on the front right of the car sends a signal that bounces off the wall ahead and reaches an object hidden behind the corner. The radar places the object beyond the wall.">
+              <defs><marker id="m" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" markerWidth="20" markerHeight="20" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="#B02D6E"/></marker></defs>
+              <g transform="translate(0,-52)">
+              <path d="M365 498 L455 400 L635 204 L125 204 L285 400 Z" fill="#FE9F6D" opacity=".2"/>
+              <rect x="30" y="400" width="255" height="195" rx="10" fill="#DDD8E6"/><rect x="455" y="400" width="275" height="195" rx="10" fill="#DDD8E6"/>
+              <text class="en s" x="157" y="506" text-anchor="middle">Building</text><text class="ko s" x="157" y="506" text-anchor="middle">건물</text><text class="en s" x="592" y="506" text-anchor="middle">Building</text><text class="ko s" x="592" y="506" text-anchor="middle">건물</text>
+              <rect x="30" y="180" width="700" height="24" rx="4" fill="#4A4258"/><text class="en b" x="30" y="132" text-anchor="start">Wall</text><text class="ko b" x="30" y="132" text-anchor="start">벽</text><text class="en s x" x="30" y="162" text-anchor="start">reflects the radar signal</text><text class="ko s x" x="30" y="162" text-anchor="start">Radar 신호를 반사</text>
+              <rect x="330" y="500" width="70" height="95" rx="16" fill="#3B0F70"/><rect x="339" y="520" width="52" height="24" rx="6" fill="#fff" opacity=".85"/><text class="en w" x="365" y="577" text-anchor="middle">Car</text><text class="ko w" x="365" y="577" text-anchor="middle">차량</text><text class="en o" x="275" y="330" text-anchor="middle">Camera view</text><text class="ko o" x="275" y="330" text-anchor="middle">카메라 시야</text>
+              <path d="M388 498 L561 204" stroke="#B02D6E" stroke-width="4" fill="none"/><path d="M561 204 L592 257" stroke="#B02D6E" stroke-width="4" fill="none" marker-end="url(#m)"/>
+              <path d="M573 180 L594 145" stroke="#8E86A0" stroke-width="3.5" stroke-dasharray="9 8" fill="none"/>
+              <circle cx="388" cy="502" r="7" fill="#B02D6E" stroke="#fff" stroke-width="2.5"/>
+              <circle cx="602" cy="274" r="15" fill="#B02D6E"/><text class="en b" x="740" y="322" text-anchor="end">Hidden object</text><text class="ko b" x="740" y="322" text-anchor="end">가려진 객체</text><text class="en s" x="740" y="352" text-anchor="end">not in camera view</text><text class="ko s" x="740" y="352" text-anchor="end">카메라에 안 보임</text>
+              <circle cx="602" cy="132" r="14" fill="#fff" stroke="#8E86A0" stroke-width="4"/><text class="en b" x="572" y="118" text-anchor="end">Where radar sees it</text><text class="ko b" x="572" y="118" text-anchor="end">Radar에 찍힌 위치</text><text class="en s" x="572" y="148" text-anchor="end">nothing is there</text><text class="ko s" x="572" y="148" text-anchor="end">실제로는 빈 곳</text>
+              </g></svg><figcaption class="lab"><span class="en">Concept drawing, seen from above</span><span class="ko">위에서 본 개념도</span></figcaption></figure>
+        </div>
       </div>
     </section>
 
-    <section id="patents" class="section">
-      <div class="sectionHead">
-        <h2>Patents</h2>
-      </div>
-
-      <div class="grid">
-        <article class="proj reveal">
-          <div class="projTop">
-            <h3 class="projTitle">LiDAR Ground Truth Refinement for Monocular Depth Learning</h3>
-            <span class="badge">Patent Application</span>
-          </div>
-          <p>Refined LiDAR ground truth by robustly aligning monocular depth and LiDAR with RANSAC, then iteratively removing outlier points without additional annotation.</p>
-          <div class="tagRow">
-            <span class="tag">Data-Centric AI</span>
-            <span class="tag">RANSAC</span>
-            <span class="tag">Depth Estimation</span>
-          </div>
-        </article>
-
-        <article class="proj reveal">
-          <div class="projTop">
-            <h3 class="projTitle">Camera-Based Automotive Radar Noise Filtering</h3>
-            <span class="badge">Patent Application</span>
-          </div>
-          <p>Used local depth predicted by a pretrained monocular depth model to identify and remove radar points inconsistent with the surrounding scene geometry.</p>
-          <div class="tagRow">
-            <span class="tag">Automotive Radar</span>
-            <span class="tag">Noise Filtering</span>
-            <span class="tag">Real-Time AI</span>
-          </div>
-        </article>
-
-        <article class="proj reveal" style="grid-column: span 12;">
-          <div class="projTop">
-            <h3 class="projTitle">Instance-Matching Camera-LiDAR Calibration</h3>
-            <span class="badge">Patent Application</span>
-          </div>
-          <p>Developed target-free camera-LiDAR extrinsic calibration using real-world object correspondences, instance-matching error, and angle error to iteratively correct relative pose.</p>
-          <div class="tagRow">
-            <span class="tag">Camera-LiDAR Calibration</span>
-            <span class="tag">3D Geometry</span>
-            <span class="tag">Sensor Fusion</span>
-          </div>
-        </article>
+    <!-- 03 PATENTS -->
+    <section id="patents">
+      <div class="wrap">
+        <div class="head"><p class="lab">03 · <span class="en">Patent applications</span><span class="ko">특허 출원</span></p><h2><span class="en">Cleaning LiDAR and radar data</span><span class="ko">LiDAR·Radar 데이터 정제</span></h2></div>
+        <div class="pats">
+          <article class="card pat">
+            <div class="ph"><div><h3><span class="en">LiDAR ground-truth refinement for monocular depth learning</span><span class="ko">LiDAR GT 정제</span></h3><span class="lab">KR 10-2025-0150689 · <span class="en">Filed 2025.10.17</span><span class="ko">2025.10.17 출원</span></span></div><p><span class="en">LiDAR targets contain wrong points, for example from occlusion. A monocular depth prediction is aligned to LiDAR scale with RANSAC, then points with large errors are removed step by step.</span><span class="ko">LiDAR GT에는 occlusion 등으로 틀린 point가 섞이는 문제. Monocular depth 예측을 RANSAC으로 LiDAR scale에 맞춘 뒤, point별 오차로 outlier를 반복 제거.</span></p></div>
+            <div class="pg4"><figure><img src="assets/pat-lidar-raw.jpg" width="960" height="540" loading="lazy" alt="LiDAR points over the camera image"><figcaption class="lab"><span class="en">1 LiDAR points</span><span class="ko">1 LiDAR point</span></figcaption></figure><figure><img src="assets/pat-lidar-mono.jpg" width="960" height="540" loading="lazy" alt="Monocular depth prediction of the same area"><figcaption class="lab">2 Monocular depth</figcaption></figure><figure><img src="assets/pat-lidar-out.jpg" width="960" height="540" loading="lazy" alt="LiDAR points judged wrong, many on the tree trunk"><figcaption class="lab hot"><span class="en">3 Wrong points found</span><span class="ko">3 찾아낸 틀린 point</span></figcaption></figure><figure><img src="assets/pat-lidar-clean.jpg" width="960" height="540" loading="lazy" alt="LiDAR points after removal"><figcaption class="lab"><span class="en">4 Refined LiDAR</span><span class="ko">4 정제된 LiDAR</span></figcaption></figure></div>
+          </article>
+          <article class="card pat">
+            <div class="ph"><div><h3><span class="en">Radar noise removal with a pretrained monocular depth model</span><span class="ko">Radar noise 제거</span></h3><span class="lab">KR 10-2025-0143948 · <span class="en">Filed 2025.10.01</span><span class="ko">2025.10.01 출원</span></span></div><p><span class="en">Many radar points carry a wrong distance. Each point is compared with the monocular depth in its local area, and points that do not match are removed.</span><span class="ko">Radar point에는 거리가 틀린 noise가 다수. Point 주변의 local 영역에서 monocular depth 예측과 비교해, 맞지 않는 point를 제거.</span></p></div>
+            <div class="pg4"><figure><img src="assets/pat-radar.jpg" width="960" height="540" loading="lazy" alt="Radar points over the camera image"><figcaption class="lab"><span class="en">1 Radar points</span><span class="ko">1 Radar point</span></figcaption></figure><figure><img src="assets/pat-mono.jpg" width="960" height="540" loading="lazy" alt="Monocular depth prediction of the same scene"><figcaption class="lab">2 Monocular depth</figcaption></figure><figure><div class="bx"><img src="assets/pat-mono.jpg" width="992" height="558" loading="lazy" alt="Area around one radar point marked on the monocular depth"><i></i><u></u></div><figcaption class="lab hot"><span class="en">3 Area around one point</span><span class="ko">3 Point 하나의 주변 영역</span></figcaption></figure>
+              <figure><div class="cp"><div><img src="assets/pat-strip.jpg" width="96" height="540" loading="lazy" alt=""><span>Mono<br>depth</span></div><em>↔</em><div><i></i><span><span class="en">Radar<br>distance</span><span class="ko">Radar<br>거리</span></span></div><p><span class="en"><b>Match</b>keep<b class="hot">No match</b>remove</span><span class="ko"><b>일치</b>유지<b class="hot">불일치</b>제거</span></p></div><figcaption class="lab"><span class="en">4 Compare, then decide</span><span class="ko">4 비교 후 판정</span></figcaption></figure></div>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section id="projects" class="section">
-      <div class="sectionHead">
-        <h2>Projects</h2>
-      </div>
-
-      <div class="grid">
-        <article class="proj reveal">
-          <div class="projTop">
-            <h3 class="projTitle">IOCP MMORPG Game</h3>
-            <span class="badge">Project</span>
-          </div>
-          <p>IOCP-based MMORPG server and game implementation.</p>
-          <div class="tagRow">
-            <span class="tag">C++</span>
-            <span class="tag">IOCP</span>
-            <span class="tag">MMORPG</span>
-            <span class="tag">Server</span>
-          </div>
-          <div class="projActions">
-            <a class="link" href="https://github.com/TPyun/GameServerProgramming" target="_blank" rel="noreferrer">Code ↗</a>
-            <a class="link" href="https://youtu.be/VE64wZlzru4" target="_blank" rel="noreferrer">Video ↗</a>
-          </div>
-        </article>
-
-        <article class="proj reveal">
-          <div class="projTop">
-            <h3 class="projTitle">Survil</h3>
-            <span class="badge">Project</span>
-          </div>
-          <p>Survival multiplayer game in Unreal Engine.</p>
-          <div class="tagRow">
-            <span class="tag">Unreal Engine</span>
-            <span class="tag">Multiplayer</span>
-            <span class="tag">Survival</span>
-            <span class="tag">Game Dev</span>
-          </div>
-          <div class="projActions">
-            <a class="link" href="https://github.com/TPyun/Univ_Project" target="_blank" rel="noreferrer">Code ↗</a>
-            <a class="link" href="https://youtu.be/v5jh6FqcvPU" target="_blank" rel="noreferrer">Video ↗</a>
-          </div>
-        </article>
+    <!-- 04 SURVIL -->
+    <section id="survil">
+      <div class="wrap">
+        <div class="head"><p class="lab">04 · <span class="en">Graduation project</span><span class="ko">졸업작품</span></p><h2><span class="en">Survil: a multiplayer survival game where terrain and temperature change in real time</span><span class="ko">Survil: 지형과 온도가 실시간으로 변하는 멀티플레이 생존 게임</span></h2></div>
+        <div class="c2 shots">
+          <div><img src="assets/survil.jpg" width="1280" height="719" loading="lazy" alt="Default view of the game: a small city built in a desert"><p class="lab"><span class="en">Default view</span><span class="ko">기본 화면</span></p></div>
+          <div><img src="assets/survil-temp.jpg" width="1280" height="719" loading="lazy" alt="The same terrain colored by temperature"><p class="lab"><span class="en">Temperature view</span><span class="ko">온도 표시 화면</span></p></div>
+        </div>
+        <p class="body"><span class="en">Players build a city in the desert and try to survive. The C++ server uses CUDA to compute wind-driven terrain changes and sun-driven temperature over the full 3200×3200 height map. The Unreal Engine 5 client receives the result and renders only the area each player can see.</span><span class="ko">사막에 도시를 짓고 살아남는 멀티플레이 게임. C++ 서버는 바람에 따른 지형 변화와 태양 위치에 따른 온도를 3200×3200 height map 전체에 대해 CUDA로 계산. Unreal Engine 5 클라이언트는 이 결과를 받아 플레이어 시야 안의 영역만 렌더링.</span></p>
+        <div class="meta m4">
+          <div><span class="lab"><span class="en">Period</span><span class="ko">기간</span></span><b>2022.09–2023.08</b></div>
+          <div><span class="lab"><span class="en">Role</span><span class="ko">역할</span></span><b><span class="en">Team lead. Terrain and temperature computation on the server</span><span class="ko">팀장 · 서버 지형·온도 연산과 시각화</span></b></div>
+          <div><span class="lab"><span class="en">Code</span><span class="ko">코드</span></span><b><a class="u" href="https://github.com/TPyun/Univ_Project" target="_blank" rel="noopener">GitHub</a></b></div>
+          <div><span class="lab"><span class="en">Video</span><span class="ko">영상</span></span><b><a class="u" href="https://youtu.be/v5jh6FqcvPU" target="_blank" rel="noopener">YouTube</a></b></div>
+        </div>
       </div>
     </section>
 
-    <section id="experience" class="section">
-      <div class="sectionHead">
-        <h2>Experience</h2>
-      </div>
-
-      <div class="grid">
-        <article class="proj reveal" style="grid-column: span 12;">
-          <div class="projTop">
-            <h3 class="projTitle">M.S. Research</h3>
-            <span class="badge">RISEL Lab (formerly RISE Lab) · Ajou University</span>
-          </div>
-          <p>Completed my master's degree while conducting computer vision and deep learning research at RISEL Lab (formerly RISE Lab). The lab's professor has since moved to Kennesaw State University. I am now advised through EAIR Lab at Ajou University.</p>
-          <div class="projActions">
-            <a class="link" href="https://sites.google.com/site/cvsmlee/home" target="_blank" rel="noreferrer">RISEL Lab Website ↗</a>
-            <a class="link" href="https://sites.google.com/ajou.ac.kr/eairlab" target="_blank" rel="noreferrer">EAIR Lab Website ↗</a>
-          </div>
-        </article>
-
-        <article class="proj reveal" style="grid-column: span 12;">
-          <div class="projTop">
-            <h3 class="projTitle">RISEL Lab Lead</h3>
-            <span class="badge">Ajou University · Sep. 2024 - Dec. 2025</span>
-          </div>
-          <p>Established operating processes for the early-stage lab, supported researcher selection and onboarding, and coordinated lab schedules, project progress, and proposal preparation. Maintained research continuity during the principal investigator's transition to Kennesaw State University.</p>
-          <div class="tagRow">
-            <span class="tag">Lab Operations</span>
-            <span class="tag">Research Coordination</span>
-            <span class="tag">Mentoring</span>
-          </div>
-        </article>
-
-        <article class="proj reveal" style="grid-column: span 12;">
-          <div class="projTop">
-            <h3 class="projTitle">Deep Learning &amp; Computer Vision Instructor</h3>
-            <span class="badge">Ajou University · 4 Semesters</span>
-          </div>
-          <p>Taught undergraduate students Python and PyTorch-based deep learning and computer vision through lectures, hands-on exercises, and assignments. Designed lightweight datasets and local training environments; two students later applied to the graduate program and one joined the lab as an intern.</p>
-          <div class="tagRow">
-            <span class="tag">Python</span>
-            <span class="tag">PyTorch</span>
-            <span class="tag">Classification</span>
-            <span class="tag">GAN</span>
-            <span class="tag">Segmentation</span>
-          </div>
-        </article>
-
-        <article class="proj reveal" style="grid-column: span 12;">
-          <div class="projTop">
-            <h3 class="projTitle">Research PM - Radar-Camera NLoS Object Detection</h3>
-            <span class="badge">Samsung Electro-Mechanics · Mar. 2024 - Mar. 2025</span>
-          </div>
-          <p>Led a three-person industry-academic research team and designed the perception architecture for non-line-of-sight object detection. Combined camera-derived 3D wall geometry with radar points in BEV space, then used multipath reflection and ray tracing to recover object locations behind walls, achieving 78% marginal IoU.</p>
-          <div class="tagRow">
-            <span class="tag">Research PM</span>
-            <span class="tag">BEV</span>
-            <span class="tag">Radar-Camera Fusion</span>
-            <span class="tag">Ray Tracing</span>
-          </div>
-        </article>
-
-        <article class="proj reveal" style="grid-column: span 12;">
-          <div class="projTop">
-            <h3 class="projTitle">IEEE TCSVT Peer Reviewer</h3>
-            <span class="badge">Academic Service · Jul. 2026</span>
-          </div>
-          <p>Reviewed a Radar-Camera Depth Estimation submission for IEEE Transactions on Circuits and Systems for Video Technology, evaluating novelty, fusion architecture, loss design, ablations, quantitative evaluation, and inference-time comparisons.</p>
-          <div class="tagRow">
-            <span class="tag">Peer Review</span>
-            <span class="tag">Radar-Camera Fusion</span>
-            <span class="tag">Depth Estimation</span>
-          </div>
-        </article>
+    <!-- 05 EXPERIENCE -->
+    <section id="experience">
+      <div class="wrap">
+        <div class="head"><p class="lab">05</p><h2><span class="en">Experience and education</span><span class="ko">경력과 학력</span></h2></div>
+        <div class="tl">
+          <div class="tr1"><span class="lab">2024.03–2026.02</span><div><h3><span class="en">M.S. in Artificial Intelligence</span><span class="ko">인공지능학과 석사</span><small><span class="en">Ajou University, RISE Lab</span><span class="ko">아주대학교 RISE Lab</span></small></h3><p><span class="en">GPA 4.13 / 4.5. Research on radar-camera depth estimation.</span><span class="ko">학점 4.13 / 4.5. Radar-Camera depth estimation 연구.</span></p></div></div>
+          <div class="tr1"><span class="lab">2021.03–2024.02</span><div><h3><span class="en">B.S. in Game Engineering</span><span class="ko">게임공학과 학사</span><small><span class="en">Tech University of Korea</span><span class="ko">한국공학대학교</span></small></h3><p><span class="en">Focused on C++, CUDA, and server programming.</span><span class="ko">C++, CUDA, 서버 프로그래밍 중심.</span></p></div></div>
+          <div class="tr1"><span class="lab">2026.07</span><div><h3><span class="en">Peer reviewer</span><span class="ko">논문 심사</span><small>IEEE Transactions on Circuits and Systems for Video Technology</small></h3><p><span class="en">Reviewed a paper on radar-camera depth estimation.</span><span class="ko">Radar-Camera depth estimation 논문 심사.</span></p></div></div>
+          <div class="tr1"><span class="lab">2025.09–2025.12</span><div><h3><span class="en">Mentor, undergraduate competition team</span><span class="ko">학부생 공모전 팀 지도</span><small><span class="en">Ajou University</span><span class="ko">아주대학교</span></small></h3><p><span class="en">Guided problem definition and pipeline design for estimating the width of a narrow passage from one camera image.</span><span class="ko">카메라 한 대의 image로 좁은 구간의 통과 가능 폭을 추정하는 과제의 문제 정의와 pipeline 설계 지도.</span></p></div></div>
+          <div class="tr1"><span class="lab">2024.09–2025.12</span><div><h3><span class="en">Lab lead</span><span class="ko">랩장</span><small>RISE Lab</small></h3><p><span class="en">Onboarded new members and coordinated the research schedule.</span><span class="ko">신규 구성원 온보딩과 연구 일정 관리.</span></p></div></div>
+          <div class="tr1"><span class="lab">2024.03–2025.12</span><div><h3><span class="en">Instructor, deep learning and computer vision</span><span class="ko">학부생 딥러닝·컴퓨터 비전 교육</span><small><span class="en">Ajou University</span><span class="ko">아주대학교</span></small></h3><p><span class="en">Taught undergraduates Python and PyTorch.</span><span class="ko">Python과 PyTorch 교육.</span></p></div></div>
+        </div>
+        <div class="kv">
+          <div class="card"><p class="lab" style="margin:0"><span class="en">Perception</span><span class="ko">인지</span></p><p><span class="en">Depth estimation, object detection, segmentation, radar-camera fusion, BEV, sensor projection and calibration</span><span class="ko">Depth estimation, object detection, segmentation, Radar-Camera fusion, BEV, 센서 projection과 calibration</span></p></div>
+          <div class="card"><p class="lab" style="margin:0"><span class="en">Languages and tools</span><span class="ko">언어와 도구</span></p><p>Python, C++, PyTorch, CUDA, OpenCV, Linux</p></div>
+        </div>
       </div>
     </section>
 
-    <footer>
-      <span>© <span id="y"></span> Yun Wooyung</span>
-      <span>Built for GitHub Pages · No framework</span>
-    </footer>
-  </div>
+    <!-- CLOSING -->
+    <section id="contact">
+      <div class="wrap">
+        <div class="close">
+          <div>
+            <p class="lab">CONTACT</p>
+            <h2><span class="en">Looking for perception R&amp;D roles in autonomous driving and robotics</span><span class="ko">자율주행·로봇 인지 연구개발 직무 구직 중</span></h2>
+          </div>
+          <img src="assets/scene-main-depth.jpg" width="1280" height="717" loading="lazy" alt="Depth map predicted by JustDepth: a truck, a car and a pedestrian">
+        </div>
+        <div class="meta m5">
+          <div><span class="lab">EMAIL</span><b><a class="u" href="mailto:woodolly17@gmail.com">woodolly17@gmail.com</a></b></div>
+          <div><span class="lab">GITHUB</span><b><a class="u" href="https://github.com/TPyun" target="_blank" rel="noopener">TPyun</a></b></div>
+          <div><span class="lab">SCHOLAR</span><b><a class="u" href="https://scholar.google.com/citations?hl=ko&amp;user=yhcJIvMAAAAJ" target="_blank" rel="noopener">Google Scholar</a></b></div>
+          <div><span class="lab">LINKEDIN</span><b><a class="u" href="https://www.linkedin.com/in/wooyung-yun-2b5ab1407/" target="_blank" rel="noopener">Wooyung Yun</a></b></div>
+        </div>
+        <footer>© <span id="y">2026</span> Wooyung Yun</footer>
+      </div>
+    </section>
+  </main>
 
   <script>
-    if ("scrollRestoration" in history) {
-      history.scrollRestoration = "manual";
-    }
+  (function () {
+    "use strict";
+    var root = document.documentElement;
+    function $(s) { return document.querySelector(s); }
+    function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+    $("#y").textContent = new Date().getFullYear();
 
-    document.getElementById("y").textContent = new Date().getFullYear();
-
-    const io = new IntersectionObserver((entries)=>{
-      entries.forEach(en=>{
-        if(en.isIntersecting){
-          en.target.classList.add("show");
-          io.unobserve(en.target);
-        }
-      });
-    }, {threshold: .12});
-    document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
-
-    document.querySelectorAll(".proj, .card").forEach(card=>{
-      card.addEventListener("mousemove", (e)=>{
-        const r = card.getBoundingClientRect();
-        const x = ((e.clientX - r.left) / r.width) * 100;
-        const y = ((e.clientY - r.top) / r.height) * 100;
-        card.style.setProperty("--sx", `${x}%`);
-        card.style.setProperty("--sy", `${y}%`);
+    $$(".lang button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var l = b.getAttribute("data-set");
+        root.setAttribute("data-lang", l); root.setAttribute("lang", l);
+        try { localStorage.setItem("site-lang", l); } catch (e) {}
       });
     });
 
-    const canvas = document.getElementById("particleLayer");
-    const ctx = canvas.getContext("2d", { alpha: true });
-    const particles = [];
-    const pulses = [];
-    const mouse = { x: 0, y: 0, active: false };
-    let lastPulseAt = 0;
-    const cfg = {
-      maxDpr: 2,
-      density: 18000,
-      maxParticles: 90,
-      minParticles: 36,
-      linkDist: 120,
-      mouseRadius: 180,
-      pulseInterval: 2048,
-      pulseSpeed: 1.6,
-      pulseMaxRadius: 190
-    };
-
-    function resizeCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, cfg.maxDpr);
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const targetCount = Math.max(
-        cfg.minParticles,
-        Math.min(cfg.maxParticles, Math.floor((w * h) / cfg.density))
-      );
-      while (particles.length < targetCount) {
-        particles.push({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          vx: (Math.random() - 0.5) * 0.55,
-          vy: (Math.random() - 0.5) * 0.55,
-          r: Math.random() * 1.4 + 0.8,
-          a: Math.random() * 0.28 + 0.14
-        });
-      }
-      particles.length = targetCount;
+    /* current section in the pill menu */
+    var tabs = $("#tabs"), links = $$("#tabs a"), cur = -1, tick = false;
+    var secs = links.map(function (a) { return $(a.getAttribute("href")); }), end = $("#contact");
+    function spy() {
+      tick = false;
+      var y = 160, n = -1;
+      secs.forEach(function (s, i) { if (s.getBoundingClientRect().top <= y) n = i; });
+      if (end.getBoundingClientRect().top <= y) n = -1;
+      if (n === cur) return;
+      cur = n;
+      links.forEach(function (a, i) {
+        a.classList.toggle("on", i === n);
+        if (i === n) { a.setAttribute("aria-current", "true"); tabs.scrollTo({ left: a.offsetLeft - tabs.offsetLeft - 12, behavior: "smooth" }); }
+        else a.removeAttribute("aria-current");
+      });
     }
+    window.addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(spy); } }, { passive: true });
+    window.addEventListener("resize", spy);
+    spy();
 
-    function stepParticles(ts = 0) {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      ctx.clearRect(0, 0, w, h);
-
-      if (mouse.active && ts - lastPulseAt > cfg.pulseInterval) {
-        pulses.push({ x: mouse.x, y: mouse.y, r: 8, a: 0.34 });
-        lastPulseAt = ts;
-      }
-
-      for (let i = pulses.length - 1; i >= 0; i--) {
-        const pulse = pulses[i];
-        pulse.r += cfg.pulseSpeed;
-        pulse.a *= 0.975;
-        if (pulse.r > cfg.pulseMaxRadius || pulse.a < 0.01) {
-          pulses.splice(i, 1);
-          continue;
-        }
-        ctx.beginPath();
-        ctx.strokeStyle = `rgba(88, 212, 255, ${pulse.a})`;
-        ctx.lineWidth = 1.4;
-        ctx.arc(pulse.x, pulse.y, pulse.r, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        if (mouse.active) {
-          const dx = mouse.x - p.x;
-          const dy = mouse.y - p.y;
-          const d = Math.hypot(dx, dy);
-          if (d > 0 && d < cfg.mouseRadius) {
-            const t = (1 - d / cfg.mouseRadius) * 0.03;
-            p.vx += (dx / d) * t;
-            p.vy += (dy / d) * t;
-          }
-        }
-
-        p.vx *= 0.99;
-        p.vy *= 0.99;
-        p.x += p.vx;
-        p.y += p.vy;
-
-        if (p.x < -20) p.x = w + 20;
-        if (p.x > w + 20) p.x = -20;
-        if (p.y < -20) p.y = h + 20;
-        if (p.y > h + 20) p.y = -20;
-
-        ctx.beginPath();
-        ctx.fillStyle = `rgba(180, 226, 255, ${p.a})`;
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      for (let i = 0; i < particles.length; i++) {
-        const a = particles[i];
-        for (let j = i + 1; j < particles.length; j++) {
-          const b = particles[j];
-          const dx = a.x - b.x;
-          const dy = a.y - b.y;
-          const d = Math.hypot(dx, dy);
-          if (d < cfg.linkDist) {
-            const alpha = (1 - d / cfg.linkDist) * 0.18;
-            ctx.beginPath();
-            ctx.strokeStyle = `rgba(120, 190, 255, ${alpha})`;
-            ctx.lineWidth = 1;
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
-          }
-        }
-      }
-
-      requestAnimationFrame(stepParticles);
-    }
-
-    window.addEventListener("resize", resizeCanvas);
-    window.addEventListener("mousemove", (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-      mouse.active = true;
-    }, { passive: true });
-    window.addEventListener("mouseleave", () => {
-      mouse.active = false;
-    });
-
-    resizeCanvas();
-    stepParticles();
-
+    /* demo video: load the player only on click */
+    var video = $("#video");
+    video.addEventListener("click", function () {
+      var f = document.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + video.getAttribute("data-id") + "?autoplay=1&rel=0";
+      f.title = "JustDepth demo";
+      f.allow = "autoplay; encrypted-media; picture-in-picture";
+      f.allowFullscreen = true;
+      video.appendChild(f);
+    }, { once: true });
+  })();
   </script>
 </body>
 </html>
